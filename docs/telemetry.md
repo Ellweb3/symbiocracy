@@ -22,6 +22,9 @@ One random id per visit (`sid`, not linked to anything else), the time since the
 | `apply`, `buy_attempt`, `win`, `rule`, `reset` | 2 | month, wait, rule, record wait |
 | `draw`, `draw_1000` | 3 | faction share, threshold, seats / captures |
 | `share`, `threshold`, `bribe_attempt` | 3 | faction share, threshold, number of draws |
+| `advance` | 4 | month, mandate active, months left, warning signals, share of decisions without people |
+| `renew`, `decline`, `long_term_attempt` | 4 | term, accepted, warning signals, whether the Navigator had drifted |
+| `lapse` | 4 | Navigator, drifted, months of drift revealed |
 
 ## What is not recorded
 
@@ -50,6 +53,7 @@ Aggregated, anonymous summaries may be published in this repository. Raw logs ar
 | How many try to transfer, buy or bribe | New failure scenarios in `scenarios/`; priorities for the failure table |
 | When people join the seaside queue, how they react to the rule switch | Lottery parameters (`slot_term`, `wait_scale`) |
 | Which faction shares people test, whether they choose two thirds | Chamber thresholds; chapter design |
+| Which terms people grant, whether warning signals change their vote | Mandate `max_term`, audit design; rubber-stamping as a failure mode |
 | Where people stop reading | Clarity of the Charter's explanations |
 
 Later (M3) the same situations will be posed to decision models (Gemini Decision 2, Jev) and to

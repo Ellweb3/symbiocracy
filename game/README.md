@@ -31,7 +31,7 @@ cargo run                           # native window for quick iteration
 1. Quotas that burn — done
 2. The seaside lottery — done: four houses, 6-month terms, weighted waiting vs a plain lottery (over 20 years the longest wait is ~96 vs ~180 months)
 3. The Sortition Chamber — done: draws and exact hypergeometric capture odds from `symb_core::sortition`; faction share and majority vs two-thirds threshold
-4. Renewing the Navigator's mandate (sunset clause)
+4. Renewing the Navigator's mandate (sunset clause) — done: `symb_core::mandate::Mandate` with a 24-month cap; hearings with an audit (quality, share of decisions without people, warning signals); a hidden drift that is revealed only when the Navigator is replaced; silence ends the mandate (`Symb.mandate_sunset`)
 5. Hidden loyalty — one Navigator secretly serves a faction
 6. The Residence — a day of a Navigator: mandate in the morning, its own share in the evening
 7. Sandbox: parameters and shocks from the failure table

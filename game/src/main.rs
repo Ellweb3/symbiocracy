@@ -6,6 +6,7 @@
 
 mod ch2;
 mod ch3;
+mod ch4;
 mod telemetry;
 mod ui;
 mod valley;
@@ -262,6 +263,7 @@ async fn main() {
     let mut g = Game::new();
     let mut c2 = ch2::Ch2::new();
     let mut c3 = ch3::Ch3::new();
+    let mut c4 = ch4::Ch4::new();
     let mut chapter = 0usize;
     let mut last_step = (0usize, 0usize);
     log(1, "game_start", &[("narrow", V::B(screen_width() < 860.0))]);
@@ -304,13 +306,14 @@ async fn main() {
         let title_size = if narrow { 19.0 } else { 26.0 };
         text(&fonts.bold, "Долина", pad, header_h * 0.48, title_size, INK);
         let tw = measure(&fonts.bold, "Долина", title_size);
-        let tabs: [&str; 3] = if narrow {
-            ["1 · Квоты", "2 · Море", "3 · Палата"]
+        let tabs: [&str; 4] = if narrow {
+            ["Квоты", "Море", "Палата", "Мандат"]
         } else {
             [
-                "Глава 1 · Квоты",
-                "Глава 2 · Дом у моря",
-                "Глава 3 · Палата по жребию",
+                "1 · Квоты",
+                "2 · Дом у моря",
+                "3 · Палата по жребию",
+                "4 · Мандат навигатора",
             ]
         };
         let mut tx = pad + tw + 14.0 * k;
@@ -350,6 +353,8 @@ async fn main() {
             c2.frame(&mut ui, &fonts, valley_r, panel_r, side_r, dt, narrow);
         } else if chapter == 2 {
             c3.frame(&mut ui, &fonts, valley_r, panel_r, side_r, dt, narrow);
+        } else if chapter == 3 {
+            c4.frame(&mut ui, &fonts, valley_r, panel_r, side_r, dt, narrow);
         } else {
             // ---------- valley ----------
             g.valley.update(dt);
@@ -383,7 +388,7 @@ async fn main() {
             // ---------- toast ----------
             draw_toast(&fonts, valley_r, &mut g.toast, dt, narrow);
         }
-        let cur_step = [g.step, c2.step, c3.step][chapter];
+        let cur_step = [g.step, c2.step, c3.step, c4.step][chapter];
         if (chapter, cur_step) != last_step {
             log(chapter + 1, "step", &[("step", V::I(cur_step as i64 + 1))]);
             last_step = (chapter, cur_step);

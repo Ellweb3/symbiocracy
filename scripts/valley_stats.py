@@ -62,8 +62,8 @@ def main() -> None:
 
     # Reach: furthest step per chapter
     print("## Reach\n\n| Chapter | Opened | Reached last step | Median steps seen |\n|---|---|---|---|")
-    last = {1: 7, 2: 7, 3: 7}
-    for ch in (1, 2, 3):
+    last = {1: 7, 2: 7, 3: 7, 4: 7}
+    for ch in (1, 2, 3, 4):
         steps = [max((e["step"] for e in evs if e["e"] == "step" and e["ch"] == ch), default=0) for evs in by_sid.values()]
         opened = sum(1 for evs in by_sid.values() if any(e.get("ch") == ch and e["e"] != "session_start" for e in evs))
         done = sum(1 for s in steps if s >= last[ch])
@@ -113,8 +113,24 @@ def main() -> None:
     print(f"- Tried to bribe the chamber: **{len(bribes)}** of {len(act3)} ({pct(len(bribes), len(act3))})")
     print(f"- Switched to the two-thirds threshold: {len({e['sid'] for e in ch3 if e['e'] == 'threshold' and e.get('two_thirds')})} players")
 
+    # Chapter 4 — mandate sunset
+    ch4 = [e for e in events if e.get("ch") == 4]
+    print("\n## Chapter 4 — the Navigator's mandate\n")
+    ren = [e for e in ch4 if e["e"] == "renew" and e.get("ok")]
+    print(f"- Renewals: {len(ren)}, terms granted: {dict(Counter(e['term'] for e in ren))}")
+    with_flags = [e for e in ren if e.get("flags", 0) > 0]
+    dec = [e for e in ch4 if e["e"] == "decline"]
+    dec_flags = [e for e in dec if e.get("flags", 0) > 0]
+    print(f"- Renewed despite warning signals: **{len(with_flags)}** of {len(ren)} ({pct(len(with_flags), len(ren))}) — rubber-stamping")
+    print(f"- Declined: {len(dec)}, of them with warning signals: {len(dec_flags)}")
+    drift_ren = [e for e in ren if e.get("drift")]
+    print(f"- Renewed a Navigator that had (secretly) drifted: {len(drift_ren)} of {len(ren)}")
+    lapses = [e for e in ch4 if e["e"] == "lapse"]
+    print(f"- Lapses: {len(lapses)}, drift revealed: {sum(e.get('harm_months', 0) for e in lapses)} months in total")
+    print(f"- Tried a 10-year mandate: {len({e['sid'] for e in ch4 if e['e'] == 'long_term_attempt'})} players")
+
     print("\n## Loophole attempts (all chapters)\n")
-    tries = Counter(e["e"] for e in events if e["e"] in ("transfer_attempt", "buy_attempt", "bribe_attempt"))
+    tries = Counter(e["e"] for e in events if e["e"] in ("transfer_attempt", "buy_attempt", "bribe_attempt", "long_term_attempt"))
     print(f"{dict(tries)} — each kind is a candidate failure scenario for `scenarios/`.")
 
 
