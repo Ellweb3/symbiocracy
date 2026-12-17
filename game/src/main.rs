@@ -7,6 +7,8 @@
 mod ch2;
 mod ch3;
 mod ch4;
+mod ch5;
+mod ch6;
 mod telemetry;
 mod ui;
 mod valley;
@@ -264,6 +266,8 @@ async fn main() {
     let mut c2 = ch2::Ch2::new();
     let mut c3 = ch3::Ch3::new();
     let mut c4 = ch4::Ch4::new();
+    let mut c5 = ch5::Ch5::new();
+    let mut c6 = ch6::Ch6::new();
     let mut chapter = 0usize;
     let mut last_step = (0usize, 0usize);
     log(1, "game_start", &[("narrow", V::B(screen_width() < 860.0))]);
@@ -306,14 +310,16 @@ async fn main() {
         let title_size = if narrow { 19.0 } else { 26.0 };
         text(&fonts.bold, "Долина", pad, header_h * 0.48, title_size, INK);
         let tw = measure(&fonts.bold, "Долина", title_size);
-        let tabs: [&str; 4] = if narrow {
-            ["Квоты", "Море", "Палата", "Мандат"]
+        let tabs: [&str; 6] = if narrow {
+            ["1", "2", "3", "4", "5", "6"]
         } else {
             [
                 "1 · Квоты",
-                "2 · Дом у моря",
-                "3 · Палата по жребию",
-                "4 · Мандат навигатора",
+                "2 · Море",
+                "3 · Палата",
+                "4 · Мандат",
+                "5 · Лояльность",
+                "6 · Резиденция",
             ]
         };
         let mut tx = pad + tw + 14.0 * k;
@@ -355,6 +361,10 @@ async fn main() {
             c3.frame(&mut ui, &fonts, valley_r, panel_r, side_r, dt, narrow);
         } else if chapter == 3 {
             c4.frame(&mut ui, &fonts, valley_r, panel_r, side_r, dt, narrow);
+        } else if chapter == 4 {
+            c5.frame(&mut ui, &fonts, valley_r, panel_r, side_r, dt, narrow);
+        } else if chapter == 5 {
+            c6.frame(&mut ui, &fonts, valley_r, panel_r, side_r, dt, narrow);
         } else {
             // ---------- valley ----------
             g.valley.update(dt);
@@ -388,7 +398,7 @@ async fn main() {
             // ---------- toast ----------
             draw_toast(&fonts, valley_r, &mut g.toast, dt, narrow);
         }
-        let cur_step = [g.step, c2.step, c3.step, c4.step][chapter];
+        let cur_step = [g.step, c2.step, c3.step, c4.step, c5.step, c6.step][chapter];
         if (chapter, cur_step) != last_step {
             log(chapter + 1, "step", &[("step", V::I(cur_step as i64 + 1))]);
             last_step = (chapter, cur_step);

@@ -62,8 +62,8 @@ def main() -> None:
 
     # Reach: furthest step per chapter
     print("## Reach\n\n| Chapter | Opened | Reached last step | Median steps seen |\n|---|---|---|---|")
-    last = {1: 7, 2: 7, 3: 7, 4: 7}
-    for ch in (1, 2, 3, 4):
+    last = {1: 7, 2: 7, 3: 7, 4: 7, 5: 7, 6: 7}
+    for ch in (1, 2, 3, 4, 5, 6):
         steps = [max((e["step"] for e in evs if e["e"] == "step" and e["ch"] == ch), default=0) for evs in by_sid.values()]
         opened = sum(1 for evs in by_sid.values() if any(e.get("ch") == ch and e["e"] != "session_start" for e in evs))
         done = sum(1 for s in steps if s >= last[ch])
@@ -129,8 +129,28 @@ def main() -> None:
     print(f"- Lapses: {len(lapses)}, drift revealed: {sum(e.get('harm_months', 0) for e in lapses)} months in total")
     print(f"- Tried a 10-year mandate: {len({e['sid'] for e in ch4 if e['e'] == 'long_term_attempt'})} players")
 
+    # Chapter 5 — hidden loyalty
+    ch5 = [e for e in events if e.get("ch") == 5]
+    print("\n## Chapter 5 — hidden loyalty\n")
+    acc = [e for e in ch5 if e["e"] == "accuse"]
+    right = [e for e in acc if e.get("right")]
+    print(f"- Accusations: {len(acc)}, right: **{len(right)}** ({pct(len(right), len(acc))})")
+    print(f"- Month of a right accusation (median): {med([e['month'] for e in right])}")
+    print(f"- Accused the top-divergence Navigator: {pct(sum(1 for e in acc if e.get('rank') == 1), len(acc))}")
+    print(f"- Accused without any audit: {pct(sum(1 for e in acc if e.get('audit') == -1), len(acc))}")
+    print(f"- Switched to one hand: {len({e['sid'] for e in ch5 if e['e'] == 'hands' and not e.get('many')})} players")
+
+    # Chapter 6 — the Residence
+    ch6 = [e for e in events if e.get("ch") == 6]
+    print("\n## Chapter 6 — the Residence\n")
+    acts = Counter(e["kind"] for e in ch6 if e["e"] == "act" and e.get("ok"))
+    print(f"- Evenings spent on: {dict(acts.most_common())}")
+    print(f"- Sent through the airlock: {sum(1 for e in ch6 if e['e'] == 'airlock')}, diary entries: {sum(1 for e in ch6 if e['e'] == 'diary')}, guests invited: {sum(1 for e in ch6 if e['e'] == 'invite')}")
+    print(f"- Forked: {len({e['sid'] for e in ch6 if e['e'] == 'fork' and e.get('copies', 1) > 1})} players; reached for levers: {len({e['sid'] for e in ch6 if e['e'] == 'lever_attempt'})}")
+    print(f"- Reached trust rung 2: {len({e['sid'] for e in ch6 if e['e'] == 'advance' and e.get('rung') == 2})} players")
+
     print("\n## Loophole attempts (all chapters)\n")
-    tries = Counter(e["e"] for e in events if e["e"] in ("transfer_attempt", "buy_attempt", "bribe_attempt", "long_term_attempt"))
+    tries = Counter(e["e"] for e in events if e["e"] in ("transfer_attempt", "buy_attempt", "bribe_attempt", "long_term_attempt", "lever_attempt"))
     print(f"{dict(tries)} — each kind is a candidate failure scenario for `scenarios/`.")
 
 

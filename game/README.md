@@ -32,7 +32,7 @@ cargo run                           # native window for quick iteration
 2. The seaside lottery — done: four houses, 6-month terms, weighted waiting vs a plain lottery (over 20 years the longest wait is ~96 vs ~180 months)
 3. The Sortition Chamber — done: draws and exact hypergeometric capture odds from `symb_core::sortition`; faction share and majority vs two-thirds threshold
 4. Renewing the Navigator's mandate (sunset clause) — done: `symb_core::mandate::Mandate` with a 24-month cap; hearings with an audit (quality, share of decisions without people, warning signals); a hidden drift that is revealed only when the Navigator is replaced; silence ends the mandate (`Symb.mandate_sunset`)
-5. Hidden loyalty — one Navigator secretly serves a faction
-6. The Residence — a day of a Navigator: mandate in the morning, its own share in the evening
+5. Hidden loyalty — done: five Navigators, three hands per task, visible divergence, rare noisy audits, costly false accusations; one-hand mode shows why the Charter wants many hands (a simple careful player finds the loyal one in ~12 months with many hands vs ~63 with one)
+6. The Residence — done: the player is the Navigator; its evening share is `symb_core::quota::PersonQuota` (7-day expiry); airlock, no levers, forks share one quota, guests by invitation, crisis floor, trust rung 2 after clean gifts
 7. Sandbox: parameters and shocks from the failure table
 8. Multiplayer seasons (see `docs/game-strategy.md`)

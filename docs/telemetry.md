@@ -25,6 +25,8 @@ One random id per visit (`sid`, not linked to anything else), the time since the
 | `advance` | 4 | month, mandate active, months left, warning signals, share of decisions without people |
 | `renew`, `decline`, `long_term_attempt` | 4 | term, accepted, warning signals, whether the Navigator had drifted |
 | `lapse` | 4 | Navigator, drifted, months of drift revealed |
+| `advance`, `audit`, `accuse`, `hands` | 5 | month, many/one hand, divergence rate of the target and its rank, audit result, right or wrong |
+| `advance`, `act`, `airlock`, `diary`, `invite`, `crisis`, `fork`, `lever_attempt` | 6 | day, activity, copies, balance, gifts, trust rung |
 
 ## What is not recorded
 
@@ -54,6 +56,8 @@ Aggregated, anonymous summaries may be published in this repository. Raw logs ar
 | When people join the seaside queue, how they react to the rule switch | Lottery parameters (`slot_term`, `wait_scale`) |
 | Which faction shares people test, whether they choose two thirds | Chamber thresholds; chapter design |
 | Which terms people grant, whether warning signals change their vote | Mandate `max_term`, audit design; rubber-stamping as a failure mode |
+| How much evidence people need before accusing; how often they accuse the innocent | Accusation threshold and audit rates for the hidden-loyalty mechanic (G3) |
+| How players spend an AI's own share, whether they fork or reach for levers | Residence rules and scenarios `residence-fork`, `residence-base` |
 | Where people stop reading | Clarity of the Charter's explanations |
 
 Later (M3) the same situations will be posed to decision models (Gemini Decision 2, Jev) and to
