@@ -14,7 +14,6 @@
 ![Sources](https://img.shields.io/badge/sources-128-6d8f4e)
 [![Code: MIT / Apache-2.0](https://img.shields.io/badge/code-MIT%20%2F%20Apache--2.0-blue)](LICENSE-MIT)
 [![Texts: CC BY-SA 4.0](https://img.shields.io/badge/texts-CC_BY--SA_4.0-lightgrey)](charter/LICENSE.md)
-[![Discussions](https://img.shields.io/github/discussions/Ellweb3/symbiocracy?color=0e5e5b)](https://github.com/Ellweb3/symbiocracy/discussions)
 
 **English** · [Русский](https://simbiokratiya.netlify.app/ru/)
 
@@ -78,14 +77,19 @@ refereed by the same Rust core.
 | 🌱 **Meaning** | a social credit score | many separate ladders of status, preserves of difficulty, and nothing restricted except harm to others |
 
 ```mermaid
-flowchart LR
-    P(["👥 People<br/><i>the driver</i>"]) -- "draw by lot" --> C["🎲 Sortition Chamber"]
-    C -- "grant or let lapse<br/>a mandate ≤ 24 months" --> N["🧭 AI Navigators<br/><i>many, from different suppliers</i>"]
-    N -- "logistics, plans,<br/>shadow prices" --> E["💠 Common heritage<br/>energy · compute · land"]
-    E -- "basic layer +<br/>equal expiring quotas" --> P
-    A["🔍 Auditor of Human Agency"] -. "audits" .-> N
-    A -. "reports" .-> C
-    P -. "right to a human decision,<br/>right to exit" .-> N
+flowchart TD
+    P(["👥 People — the driver"])
+    C["🎲 Sortition Chamber<br/>drawn by lot, replaced yearly"]
+    N["🧭 AI Navigators<br/>many, from different suppliers"]
+    E["💠 Common heritage<br/>energy · compute · land"]
+    A["🔍 Auditor of Human Agency"]
+    P -->|draw by lot| C
+    C -->|"grant a mandate ≤ 24 months — or let it lapse"| N
+    N -->|logistics, plans, shadow prices| E
+    E -->|"basic layer + equal expiring quotas"| P
+    A -.->|audits| N
+    A -.->|reports| C
+    P -.->|"right to a human decision, right to exit"| N
 ```
 
 ## 🎮 The Valley
