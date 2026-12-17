@@ -1,0 +1,19 @@
+[package]
+name = "symb-game"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "The Valley — an explorable game refereed by the Symbiocracy simulator core"
+repository = "https://github.com/Ellweb3/symbiocracy"
+publish = false
+
+[dependencies]
+macroquad = { version = "0.4", default-features = false }
+symb-core = { path = "../sim/symb-core" }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

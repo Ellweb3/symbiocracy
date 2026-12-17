@@ -64,6 +64,8 @@ stay green.
 
 ## Play it
 
+**Chapter 1 is live:** https://simbiokratiya.netlify.app/valley/ (Rust → WebAssembly, refereed by `symb-core`, see [`game/`](game/)).
+
 People test the system with their own experience in **The Valley**, a game played by the
 Charter's own rules: dilemmas of the day, tabletop sessions, online seasons with a hidden-loyalty
 mechanic, red-team tournaments. See [`docs/game-strategy.md`](docs/game-strategy.md).

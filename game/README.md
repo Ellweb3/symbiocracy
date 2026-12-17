@@ -1,0 +1,37 @@
+# The Valley — browser game
+
+An explorable explanation of the Charter, playable at
+**https://simbiokratiya.netlify.app/valley/** (UI in Russian for now).
+
+Chapter 1, *Quotas that burn*: each month everyone receives an equal share of energy, compute
+and land; a share lives 14 months and then burns; spending draws from the oldest share first;
+there is no way to transfer a share to anyone.
+
+## The referee is the model
+
+The game does not reimplement the rules. Every issue, expiry and consumption goes through
+`symb_core::quota::PersonQuota` — the same code the simulator and its tests use, and the same
+rules the Lean spec proves (`Symb.quota_bounded`). If the game lets a player do something, the
+model allows it; a loophole found in the game is a loophole in the model.
+
+## Stack
+
+Rust + [macroquad](https://github.com/not-fl3/macroquad) 0.4 → `wasm32-unknown-unknown`.
+~460 KB wasm (~185 KB gzipped), procedural graphics, PT Sans subset embedded (OFL, see
+`assets/OFL.txt`). No JS framework.
+
+```bash
+./build-web.sh                      # → web/ is the deployable folder
+cd web && python3 -m http.server    # open http://localhost:8000
+cargo run                           # native window for quick iteration
+```
+
+## Chapters
+
+1. Quotas that burn — done
+2. The seaside lottery (scarce slots, weighted waiting, rotation)
+3. The Sortition Chamber
+4. Renewing the Navigator's mandate (sunset clause)
+5. Hidden loyalty — one Navigator secretly serves a faction
+6. Sandbox: parameters and shocks from the failure table
+7. Multiplayer seasons (see `docs/game-strategy.md`)

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f3ec">
+<title>Долина · Глава 1: Квоты, которые сгорают</title>
+<meta name="description" content="Игра-объяснение Симбиократии: квоты общего наследия, которые нельзя накопить и передать.">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #f6f3ec; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; outline: none; touch-action: none; }
+  #loading { position: fixed; z-index: -1; inset: 0; display: grid; place-items: center; font: 18px/1.4 "PT Sans", system-ui, sans-serif; color: #6b665e; }
+</style>
+</head>
+<body>
+<div id="loading">Долина просыпается…</div>
+<canvas id="glcanvas" tabindex="1"></canvas>
+<script src="mq_js_bundle.js"></script>
+<script>
+  load("symb-game.wasm");
+  setTimeout(() => document.getElementById("loading")?.remove(), 1200);
+</script>
+</body>
+</html>
