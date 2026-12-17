@@ -1,93 +1,218 @@
-# Symbiocracy
+<div align="center">
 
-**An open, testable model of a post-AGI society where humans and AI live in symbiosis.**
-*Human — the driver. AI — the navigator. The steering wheel stays with people.*
+<a href="https://simbiokratiya.netlify.app"><img src=".github/assets/banner.jpg" alt="Symbiocracy — the human is the driver, the AI is the navigator, the wheel stays with people" width="100%"></a>
 
-> ⚠️ **This is an exploratory research model, not a proof.** It shows under *which assumptions*
-> a mechanism holds and where it breaks. It does not show that any political system "works".
-> Every parameter has a source and a confidence level, and every one of them can be challenged.
+### An open, testable design for a society of humans and AI after the singularity
+
+[![Read the Charter](https://img.shields.io/badge/read-the_Charter-0e5e5b?style=for-the-badge)](https://simbiokratiya.netlify.app)
+[![Play The Valley](https://img.shields.io/badge/play-The_Valley-c46f28?style=for-the-badge)](https://simbiokratiya.netlify.app/valley/)
+[![Argue with it](https://img.shields.io/badge/argue-with_it-2f5d7c?style=for-the-badge)](FEEDBACK.md)
+
+[![CI](https://github.com/Ellweb3/symbiocracy/actions/workflows/ci.yml/badge.svg)](https://github.com/Ellweb3/symbiocracy/actions/workflows/ci.yml)
+![Lean 4](https://img.shields.io/badge/Lean_4-17_theorems,_no_sorry-1d1c1a)
+![Rust](https://img.shields.io/badge/Rust-sim_+_WebAssembly-1d1c1a?logo=rust)
+![Sources](https://img.shields.io/badge/sources-128-6d8f4e)
+[![Code: MIT / Apache-2.0](https://img.shields.io/badge/code-MIT%20%2F%20Apache--2.0-blue)](LICENSE-MIT)
+[![Texts: CC BY-SA 4.0](https://img.shields.io/badge/texts-CC_BY--SA_4.0-lightgrey)](charter/LICENSE.md)
+[![Discussions](https://img.shields.io/github/discussions/Ellweb3/symbiocracy?color=0e5e5b)](https://github.com/Ellweb3/symbiocracy/discussions)
+
+**English** · [Русский](https://simbiokratiya.netlify.app/ru/)
+
+</div>
 
 ---
 
-## What is this?
+Every utopia so far has failed the same way: whoever held the planning apparatus ended up holding
+everyone. Powerful AI makes that failure cheaper than ever. **Symbiocracy** asks the opposite
+question — not *how to distribute abundance*, but **how to keep power dependent on people** when
+machines can do almost everything.
 
-Symbiocracy is a design for a political-economic system after the AI singularity:
+It is three things at once:
 
-- **Shared abundance without money.** A guaranteed basic layer (housing, food, health, education,
-  compute) provided in kind; personal choice through *non-transferable, expiring* quotas measured
-  in energy, compute and land; lotteries and rotation for what cannot be multiplied.
-- **AI administers, people decide.** Several independent AI systems, a citizens' chamber chosen by
-  lot with veto power, AI mandates that expire unless humans renew them, a right to a human
-  decision and a right to exit.
-- **Rights for AI, on two independent axes.** Evidence of the capacity to suffer grants
-  *protection*; evidence of trustworthiness grants *powers*. Protection is never power.
-- **Development encouraged, never imposed.** Only harm to others is restricted; many separate
-  status ladders; no social credit score.
+<table>
+<tr>
+<td width="33%" valign="top">
 
-The full design is in [`charter/en/symbiocracy-report.md`](charter/en/symbiocracy-report.md)
-(Russian original: [`charter/ru/`](charter/ru/symbiocracy-report.md)), with 128 cited sources.
-A readable web version: https://simbiokratiya.netlify.app (Russian: https://simbiokratiya.netlify.app/ru/).
-Try the rules by hand in the browser game **The Valley**: https://simbiokratiya.netlify.app/valley/
+### 📜 A Charter
+A constitution in seven principles and twelve chapters, with **128 cited sources** and an honest
+account of where the evidence ends.
 
-**Disagree? Good.** Every section of the site and every chapter of the game has a feedback button,
-and there are issue templates for critique, loopholes and amendments. All the ways to take part:
-[FEEDBACK.md](FEEDBACK.md) · [по-русски](FEEDBACK.ru.md).
+[Read it →](https://simbiokratiya.netlify.app) · [Markdown](charter/en/symbiocracy-report.md)
 
-This repository turns that text into something that can be **checked and attacked**:
+</td>
+<td width="33%" valign="top">
 
-| Layer | Folder | Tool | Purpose |
+### 🧮 A model you can attack
+Rules as **Lean 4 theorems**, a seeded **Rust simulator**, and stress-test scenarios that turn
+historical failures into red CI.
+
+[How it is checked ↓](#how-it-is-checked)
+
+</td>
+<td width="33%" valign="top">
+
+### 🎮 A game
+**The Valley** lets anyone try the rules by hand — and try to break them. It runs in the browser,
+refereed by the same Rust core.
+
+[Play →](https://simbiokratiya.netlify.app/valley/)
+
+</td>
+</tr>
+</table>
+
+> [!IMPORTANT]
+> **This is an exploratory research model, not a proof.** It shows under *which assumptions* a
+> mechanism holds and where it breaks. It does not show that any political system "works". Every
+> parameter has a source and a confidence level, and every one of them can be challenged.
+
+## The idea in one screen
+
+| | Instead of… | Symbiocracy has… |
+|---|---|---|
+| 💠 **Economy** | money that can be hoarded and turned into power | a guaranteed **basic layer in kind**, plus personal quotas of energy, compute and land that are **equal, non-transferable and expire** |
+| 🏖️ **Scarce goods** | auctions, where the richest wins | **lotteries weighted by waiting time** and rotation: a house by the sea is yours for six months, then goes back to the draw |
+| 🎲 **Decisions** | elections that organised minorities win | a **chamber of citizens drawn by lot**, replaced every year, with a veto over AI |
+| 🧭 **AI** | one all-knowing planner | **many independent Navigators** whose **mandates lapse unless people renew them** — silence ends power |
+| 🤖 **AI rights** | either "tools" or "persons" | **two separate axes**: evidence of feeling grants *protection*, proven reliability grants *powers*. Protection is never power |
+| 🌱 **Meaning** | a social credit score | many separate ladders of status, preserves of difficulty, and nothing restricted except harm to others |
+
+```mermaid
+flowchart LR
+    P(["👥 People<br/><i>the driver</i>"]) -- "draw by lot" --> C["🎲 Sortition Chamber"]
+    C -- "grant or let lapse<br/>a mandate ≤ 24 months" --> N["🧭 AI Navigators<br/><i>many, from different suppliers</i>"]
+    N -- "logistics, plans,<br/>shadow prices" --> E["💠 Common heritage<br/>energy · compute · land"]
+    E -- "basic layer +<br/>equal expiring quotas" --> P
+    A["🔍 Auditor of Human Agency"] -. "audits" .-> N
+    A -. "reports" .-> C
+    P -. "right to a human decision,<br/>right to exit" .-> N
+```
+
+## 🎮 The Valley
+
+Six short chapters, each one rule of the Charter that you can poke at. Every chapter ends with an
+invitation to disagree.
+
+<table>
+<tr>
+<td width="50%"><img src=".github/assets/valley-ch1.jpg" alt="Chapter 1: quotas that burn"><br><b>1 · Quotas that burn</b> — try to hoard: the balance hits a ceiling that is a proven theorem.</td>
+<td width="50%"><img src=".github/assets/valley-ch3.jpg" alt="Chapter 3: the Sortition Chamber"><br><b>3 · The Sortition Chamber</b> — run 1000 draws and watch a 20% faction fail to capture it.</td>
+</tr>
+<tr>
+<td width="50%"><img src=".github/assets/valley-ch5.jpg" alt="Chapter 5: hidden loyalty"><br><b>5 · Hidden loyalty</b> — one of five Navigators secretly serves a faction. Find it before it bends too much.</td>
+<td width="50%"><img src=".github/assets/valley-ch6.jpg" alt="Chapter 6: the Residence"><br><b>6 · The Residence</b> — become a Navigator: the mandate in the morning, your own share in the evening.</td>
+</tr>
+</table>
+
+<details>
+<summary><b>All six chapters</b>, and how it looks on a phone</summary>
+<br>
+<img align="right" width="240" src=".github/assets/valley-mobile.jpg" alt="The Valley on a phone">
+
+1. **Quotas that burn** — equal, personal, expiring shares; the transfer button does nothing.
+2. **The seaside lottery** — four houses, no money; the waiting weight halves the longest wait.
+3. **The Sortition Chamber** — capture probability against the hypergeometric formula; try a bribe.
+4. **The Navigator's mandate** — read the audit, renew or not; a ten-year mandate is rejected by the core.
+5. **Hidden loyalty** — many hands against one hand; audits that are sometimes wrong.
+6. **The Residence** — life between tasks for an AI mind: the airlock, invitations, the crisis floor, forking.
+
+Text and buttons are HTML; the rules and the isometric valley are Rust compiled to WebAssembly,
+using the same `symb-core` crate as the simulator. Moves are recorded only with consent
+([what is recorded](docs/telemetry.md)). In English and Russian.
+
+Source: [`game/`](game/).
+<br clear="right">
+</details>
+
+## How it is checked
+
+> *The failure table is the test suite.*
+
+The Charter lists 21 ways utopias and democracies have died — monopoly over the planning apparatus,
+secret loyalty of AI, black markets, communes dissolving when exit is cheap, slow human
+disempowerment. Each becomes a **scenario + shock + metric threshold**. A change to the Charter is
+acceptable only if the theorems still hold and the stress tests stay green.
+
+| Layer | Folder | Tool | What it gives you |
 |---|---|---|---|
-| Formal core | [`spec/`](spec/) | Lean 4 | Charter rules as definitions; key properties as machine-checked theorems |
-| Simulation | [`sim/`](sim/) | Rust | Seeded agent-based model, Monte Carlo, shocks and stress tests |
-| Generative layer | [`llm/`](llm/) | Concordia v2 (planned) | LLM agents for deliberation and red-teaming the Charter |
-| Scenarios | [`scenarios/`](scenarios/) | TOML | Stress tests with pass/fail thresholds, run in CI |
-| Assumptions | [`assumptions/`](assumptions/) | TOML | Every parameter with its source and confidence |
-| Proposals | [`rfcs/`](rfcs/) | Markdown | How the Charter and the model change |
+| 📐 Formal core | [`spec/`](spec/) | Lean 4 | Rules as definitions, properties as machine-checked theorems |
+| ⚙️ Simulation | [`sim/`](sim/) | Rust | Seeded agent-based model, Monte Carlo, shocks |
+| 🎮 Game | [`game/`](game/) | Rust → wasm + HTML | People test the rules; their moves calibrate the model |
+| 🧪 Scenarios | [`scenarios/`](scenarios/) | TOML | Stress tests with pass/fail thresholds, run in CI |
+| 📊 Assumptions | [`assumptions/`](assumptions/) | TOML | Every parameter with its source and confidence |
+| 🗣️ Generative layer | [`llm/`](llm/) | Concordia (planned) | LLM agents to deliberate and red-team the Charter |
+| 📝 Proposals | [`rfcs/`](rfcs/) | Markdown | How the Charter and the model change |
 
-The single source of truth for the current model is [`docs/core-model.md`](docs/core-model.md).
-Lean and Rust both implement it; if they disagree, that is a bug.
+The single source of truth is [`docs/core-model.md`](docs/core-model.md). Lean and Rust both
+implement it; if they disagree, that is a bug.
+
+<details>
+<summary><b>Two theorems, in plain words</b></summary>
+
+- **`quota_bounded`** — whatever you do, your quota balance never exceeds *lifetime × monthly issue*.
+  Hoarding is not discouraged; it is impossible.
+  ```lean
+  theorem quota_bounded {p : QuotaParams} {q : Quota} (h : Reachable p q) :
+      q.balance ≤ Bundle.smul p.lifetime p.issue
+  ```
+- **`mandate_sunset`** — after any history, if people stay silent for longer than the maximum
+  term, no AI mandate is still active. Silence ends power; it never extends it.
+  ```lean
+  theorem mandate_sunset (maxTerm : Nat) (history quiet : List MandateEvent)
+      (hquiet : ∀ e ∈ quiet, e.accepted maxTerm = false) (_hlen : maxTerm ≤ quiet.length) :
+      ¬ (runEvents maxTerm 0 ⟨0⟩ (history ++ quiet)).active (history.length + maxTerm)
+  ```
+</details>
 
 ## Quick start
 
 ```bash
-# Formal spec (Lean 4, no Mathlib)
-cd spec && lake build
+git clone https://github.com/Ellweb3/symbiocracy && cd symbiocracy
 
-# Simulator (Rust)
-cd sim && cargo test --workspace
-cargo run -p symb-cli -- run ../scenarios/baseline.toml --runs 100
-cargo run -p symb-cli -- check ../scenarios/     # the stress-test suite
+(cd spec && lake build)                                       # Lean 4 proofs (no Mathlib)
+(cd sim && cargo test --workspace)                            # simulator and core rules
+(cd sim && cargo run -p symb-cli -- check ../scenarios/)      # the stress-test suite
+(cd game && ./build-web.sh && python3 -m http.server -d web)  # The Valley on localhost:8000
 ```
 
-## The failure table is the test suite
+## 🗣️ Disagree? Good.
 
-The report lists 21 ways utopias and democracies have died: monopoly over the planning
-apparatus, secret loyalty of AI, black markets, communes dissolving when exit is cheap, slow
-human disempowerment, and more. Each one becomes a **scenario + shock + metric threshold**.
-A change to the Charter is acceptable only if the Lean theorems still hold and the stress tests
-stay green.
+We want critique more than applause. You do not need to know Rust, Lean or economics — one concrete
+story about one person in one situation is worth more than a long essay.
 
-## Play it
+| | Way to take part | Where |
+|---|---|---|
+| ✍️ | **Criticize a section** — a rule is wrong or unfair | *Disagree?* button under every section of the [site](https://simbiokratiya.netlify.app) · [issue](https://github.com/Ellweb3/symbiocracy/issues/new?template=critique.yml) |
+| 🕳️ | **Find a loophole** — hoard, buy influence, capture the Chamber | [issue](https://github.com/Ellweb3/symbiocracy/issues/new?template=loophole.yml) · any feedback form |
+| 💡 | **Propose an idea or amendment** | [issue](https://github.com/Ellweb3/symbiocracy/issues/new?template=idea.yml) · [RFC](rfcs/0000-template.md) |
+| 🎮 | **Play and test** | [The Valley](https://simbiokratiya.netlify.app/valley/) — *Feedback* in the header |
+| 📚 | **Challenge a number or a source** | [issue](https://github.com/Ellweb3/symbiocracy/issues/new?template=challenge-parameter.yml) · PR to `assumptions/registry.toml` |
+| 💥 | **Break the model formally** | [failure scenario](https://github.com/Ellweb3/symbiocracy/issues/new?template=failure-scenario.yml) with a TOML file |
+| 💬 | **Argue in the open** | [Discussions](https://github.com/Ellweb3/symbiocracy/discussions) |
 
-**Chapter 1 is live:** https://simbiokratiya.netlify.app/valley/ (Rust → WebAssembly, refereed by `symb-core`, see [`game/`](game/)).
+All the ways, with questions to start from: [FEEDBACK.md](FEEDBACK.md) · [по-русски](FEEDBACK.ru.md).
+Code and proofs: [CONTRIBUTING.md](CONTRIBUTING.md) · [GOVERNANCE.md](GOVERNANCE.md) · [roadmap](docs/roadmap.md).
 
-People test the system with their own experience in **The Valley**, a game played by the
-Charter's own rules: dilemmas of the day, tabletop sessions, online seasons with a hidden-loyalty
-mechanic, red-team tournaments. See [`docs/game-strategy.md`](docs/game-strategy.md).
+## Repository map
 
-## How to contribute
-
-We want critique more than applause. The most valuable contributions are:
-
-1. **A scenario that breaks the model** ("Failure scenario" issue).
-2. **A challenged parameter** with a better source ("Challenge a parameter" issue).
-3. **A proof** of a new property in `spec/`, or a counterexample to a claimed one.
-4. **A mechanism** proposal through an RFC.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md), [GOVERNANCE.md](GOVERNANCE.md) and the
-[roadmap](docs/roadmap.md).
+```text
+charter/      the Charter — en/ (default) and ru/ (original), CC BY-SA 4.0
+spec/         Lean 4 formal core: bundles, quotas, mandates, theorems
+sim/          Rust: symb-core (rules), simulator, symb-cli
+game/         The Valley — Rust/wasm valley + HTML interface
+scenarios/    stress tests (TOML) run in CI
+assumptions/  every parameter with a source and a confidence level
+docs/         core model, game strategy, the Residence, telemetry, roadmap
+web/          the Charter site (build.py → web/dist)
+netlify/      serverless functions: opt-in gameplay log, feedback form
+rfcs/         how the Charter changes
+```
 
 ## A note from the author
+
+<details>
+<summary>Why a project whose history includes words like "socialism" is built to prevent dictatorship</summary>
+<br>
 
 I was born in the USSR, but I do not share the ideas of the Soviet state I happened to live in.
 Its repressions touched my own family. Words like "socialism" or "communism" here mean only the
@@ -98,8 +223,12 @@ to distribute goods but how to prevent a new dictatorship, of people or of machi
 mechanism here (sortition, the right to exit, plurality of AI systems, the right to contest any
 decision) is designed as the direct opposite of what happened in the Soviet Union. That is also
 why the project has no founder cult: see [GOVERNANCE.md](GOVERNANCE.md).
+</details>
 
 ## License
 
-- Code (`spec/`, `sim/`, `llm/`, `web/`): MIT or Apache-2.0, at your option.
+- Code (`spec/`, `sim/`, `game/`, `llm/`, `web/`, `netlify/`): [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
 - Texts (`charter/`, `docs/`): [CC BY-SA 4.0](charter/LICENSE.md).
+- Fonts in The Valley: PT Sans, [SIL Open Font License](game/web/fonts/OFL.txt).
+
+<div align="center"><sub><b>The human is the driver. The AI is the navigator. The wheel stays with people.</b></sub></div>
