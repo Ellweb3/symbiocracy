@@ -62,6 +62,12 @@ human disempowerment, and more. Each one becomes a **scenario + shock + metric t
 A change to the Charter is acceptable only if the Lean theorems still hold and the stress tests
 stay green.
 
+## Play it
+
+People test the system with their own experience in **The Valley**, a game played by the
+Charter's own rules: dilemmas of the day, tabletop sessions, online seasons with a hidden-loyalty
+mechanic, red-team tournaments. See [`docs/game-strategy.md`](docs/game-strategy.md).
+
 ## How to contribute
 
 We want critique more than applause. The most valuable contributions are:

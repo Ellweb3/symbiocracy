@@ -193,9 +193,9 @@ page = f"""<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(t_main)} — {html.escape(t_sub)}</title>
-<meta name="description" content="Проект политико-экономического строя после сингулярности ИИ: общий достаток без денег, сдержки и противовесы, права людей и ИИ. Человек — драйвер, ИИ — навигатор.">
+<meta name="description" content="Проект политико-экономической системы после сингулярности ИИ: общий достаток без денег, сдержки и противовесы, права людей и ИИ. Человек — драйвер, ИИ — навигатор.">
 <meta property="og:title" content="{html.escape(t_main)}: {html.escape(t_sub)}">
-<meta property="og:description" content="Человек — драйвер, ИИ — навигатор. Проект строя для людей и ИИ после сингулярности.">
+<meta property="og:description" content="Человек — драйвер, ИИ — навигатор. Проект общества людей и ИИ после сингулярности.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -206,7 +206,7 @@ page = f"""<!DOCTYPE html>
 <header class="hero">
   <svg class="grid" aria-hidden="true"><defs><pattern id="g" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="currentColor" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>
   <div class="hero-inner">
-    <div class="kicker">Проект строя после сингулярности ИИ</div>
+    <div class="kicker">Проект общества после сингулярности ИИ</div>
     <h1>{html.escape(t_main)}</h1>
     <p class="sub">{html.escape(t_sub[:1].upper() + t_sub[1:])}</p>
     <div class="motto"><span>Человек — <b>драйвер</b></span><span>ИИ — <i>навигатор</i></span><span>Руль — у людей</span></div>

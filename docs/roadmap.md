@@ -8,5 +8,8 @@
 | **M3 — decision, generative & learned layers** | Decision agents via Gemini Decision 2 and Jev (`DecisionOracle` trait with record/replay cache); DeepMind Concordia v2 bridge (Rust engine = ground truth, LLM agents = speech and choices); LLM red team trying to capture power within the rules; Dreamer-4-style learned world model of the simulator: worst-case search and adversaries trained in imagination (see `llm/README.md`) | planned |
 | **M4 — public launch** | WASM playground in the browser, English translation of the Charter, model paper (ODD protocol), call for critique | planned |
 
+Parallel track — **the game** (G0–G4): human players test and improve the Charter, see
+[`game-strategy.md`](game-strategy.md).
+
 Every milestone ends with: all theorems building, all scenarios green, `docs/core-model.md`
 updated first.
