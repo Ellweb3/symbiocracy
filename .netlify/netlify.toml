@@ -1,14 +1,13 @@
+functionsDirectory = "/Users/eldar/Development/new_reality/symbiocracy/netlify/functions"
+functionsDirectoryOrigin = "default"
 plugins = []
 headers = []
 redirects = []
 
-[functions]
-
-[functions."*"]
-
 [build]
 publish = "/Users/eldar/Development/new_reality/symbiocracy"
 publishOrigin = "default"
+functions = "/Users/eldar/Development/new_reality/symbiocracy/netlify/functions"
 
 [build.environment]
 
@@ -23,3 +22,7 @@ publishOrigin = "default"
 [build.processing.js]
 
 [build.services]
+
+[functions]
+
+[functions."*"]

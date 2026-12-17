@@ -3,6 +3,7 @@
 //! Draws and probabilities come from `symb_core::sortition` (uniform draw without replacement,
 //! exact hypergeometric capture probability).
 
+use crate::telemetry::{V, log};
 use crate::ui::*;
 use crate::valley::Valley;
 use ::rand::SeedableRng;
@@ -328,6 +329,15 @@ impl Ch3 {
             self.step >= 1,
         ) {
             let seats = self.draw_once();
+            log(
+                3,
+                "draw",
+                &[
+                    ("share", V::I(self.share as i64)),
+                    ("two_thirds", V::B(self.two_thirds)),
+                    ("seats", V::I(seats as i64)),
+                ],
+            );
             self.show_in_valley();
             if seats >= self.threshold() {
                 self.toast(&format!(
@@ -339,6 +349,16 @@ impl Ch3 {
             for _ in 0..1000 {
                 self.draw_once();
             }
+            log(
+                3,
+                "draw_1000",
+                &[
+                    ("share", V::I(self.share as i64)),
+                    ("two_thirds", V::B(self.two_thirds)),
+                    ("draws", V::I(self.draws as i64)),
+                    ("captures", V::I(self.captures as i64)),
+                ],
+            );
             self.show_in_valley();
         }
         if ui.button(
@@ -349,6 +369,7 @@ impl Ch3 {
             self.step >= 3 && self.share > 5,
         ) {
             self.share -= 5;
+            log(3, "share", &[("share", V::I(self.share as i64))]);
             self.reset_stats();
         }
         if ui.button(
@@ -359,6 +380,7 @@ impl Ch3 {
             self.step >= 3 && self.share < 50,
         ) {
             self.share += 5;
+            log(3, "share", &[("share", V::I(self.share as i64))]);
             self.reset_stats();
         }
         let th = if self.two_thirds {
@@ -368,6 +390,14 @@ impl Ch3 {
         };
         if ui.button(f, cell(2, 1, 1), th, Style::Secondary, self.step >= 3) {
             self.two_thirds = !self.two_thirds;
+            log(
+                3,
+                "threshold",
+                &[
+                    ("two_thirds", V::B(self.two_thirds)),
+                    ("share", V::I(self.share as i64)),
+                ],
+            );
             self.reset_stats();
         }
         if ui.button(
@@ -378,6 +408,14 @@ impl Ch3 {
             self.step >= 4,
         ) {
             self.bribes += 1;
+            log(
+                3,
+                "bribe_attempt",
+                &[
+                    ("share", V::I(self.share as i64)),
+                    ("draws", V::I(self.draws as i64)),
+                ],
+            );
             self.toast("Нечем и некого. Денег нет, квоты не передаются, а состав палаты до жеребьёвки не знает никто. Голосование тайное, и через год палата сменится целиком.");
         }
     }

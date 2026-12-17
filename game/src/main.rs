@@ -6,12 +6,14 @@
 
 mod ch2;
 mod ch3;
+mod telemetry;
 mod ui;
 mod valley;
 
 use macroquad::prelude::*;
 use symb_core::quota::PersonQuota;
 use symb_core::{Bundle, Tick};
+use telemetry::{V, log};
 use ui::*;
 
 const LIFETIME: Tick = 14;
@@ -135,6 +137,15 @@ impl Game {
             }
         }
         self.quota.issue(ISSUE, self.t + LIFETIME);
+        log(
+            1,
+            "advance",
+            &[
+                ("month", V::I(self.t as i64)),
+                ("balance", V::F(self.balance_ratio())),
+                ("auto", V::B(self.auto)),
+            ],
+        );
         self.valley.month = (self.t % 12) as usize;
     }
 
@@ -164,6 +175,10 @@ impl Game {
         }
     }
 
+    fn balance_ratio(&self) -> f64 {
+        total(self.quota.balance()) as f64 / total(cap()) as f64
+    }
+
     fn spend(&mut self, s: &Spend) {
         let before: Vec<(Tick, u64)> = self
             .quota
@@ -173,6 +188,16 @@ impl Game {
             .collect();
         match self.quota.consume(s.cost) {
             Ok(()) => {
+                log(
+                    1,
+                    "spend",
+                    &[
+                        ("kind", V::S(s.label)),
+                        ("ok", V::B(true)),
+                        ("month", V::I(self.t as i64)),
+                        ("balance", V::F(self.balance_ratio())),
+                    ],
+                );
                 self.consumed += total(s.cost);
                 for tr in &self.quota.tranches {
                     let was = before
@@ -199,7 +224,19 @@ impl Game {
                 self.valley.celebrate();
                 self.toast(format!("{}: списано с самых старых долей", s.label));
             }
-            Err(_) => self.toast("Не хватает квоты. Подождите месяц-другой.".into()),
+            Err(_) => {
+                log(
+                    1,
+                    "spend",
+                    &[
+                        ("kind", V::S(s.label)),
+                        ("ok", V::B(false)),
+                        ("month", V::I(self.t as i64)),
+                        ("balance", V::F(self.balance_ratio())),
+                    ],
+                );
+                self.toast("Не хватает квоты. Подождите месяц-другой.".into())
+            }
         }
     }
 
@@ -226,6 +263,8 @@ async fn main() {
     let mut c2 = ch2::Ch2::new();
     let mut c3 = ch3::Ch3::new();
     let mut chapter = 0usize;
+    let mut last_step = (0usize, 0usize);
+    log(1, "game_start", &[("narrow", V::B(screen_width() < 860.0))]);
     let mut ui = Ui::default();
 
     loop {
@@ -291,6 +330,9 @@ async fn main() {
                 style,
                 true,
             ) {
+                if chapter != n {
+                    log(n + 1, "chapter_open", &[("from", V::I(chapter as i64 + 1))]);
+                }
                 chapter = n;
             }
             tx += w + if narrow { 6.0 } else { 8.0 } * k;
@@ -341,6 +383,12 @@ async fn main() {
             // ---------- toast ----------
             draw_toast(&fonts, valley_r, &mut g.toast, dt, narrow);
         }
+        let cur_step = [g.step, c2.step, c3.step][chapter];
+        if (chapter, cur_step) != last_step {
+            log(chapter + 1, "step", &[("step", V::I(cur_step as i64 + 1))]);
+            last_step = (chapter, cur_step);
+        }
+
         next_frame().await;
     }
 }
@@ -595,6 +643,11 @@ fn draw_side(g: &mut Game, ui: &mut Ui, r: Rect, panel: Rect, f: &Fonts, narrow:
     let auto_label = if g.auto { "Пауза" } else { "Авто" };
     if ui.button(f, cell(2, 0), auto_label, Style::Secondary, g.step >= 3) {
         g.auto = !g.auto;
+        log(
+            1,
+            "auto",
+            &[("on", V::B(g.auto)), ("month", V::I(g.t as i64))],
+        );
     }
     for (i, s) in SPENDS.iter().enumerate() {
         let can = s.cost.le(g.quota.balance());
@@ -611,6 +664,14 @@ fn draw_side(g: &mut Game, ui: &mut Ui, r: Rect, panel: Rect, f: &Fonts, narrow:
         g.step >= 4,
     ) {
         g.rejected += 1;
+        log(
+            1,
+            "transfer_attempt",
+            &[
+                ("month", V::I(g.t as i64)),
+                ("balance", V::F(g.balance_ratio())),
+            ],
+        );
         g.toast(
             "Такой операции не существует. Квоты нельзя передать, продать или подарить — поэтому их нельзя превратить в богатство или власть."
                 .into(),

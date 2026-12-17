@@ -1,0 +1,9 @@
+{
+  "name": "symbiocracy-netlify",
+  "private": true,
+  "type": "module",
+  "description": "Serverless endpoints for The Valley: anonymous gameplay logs (opt-in).",
+  "dependencies": {
+    "@netlify/blobs": "^10.0.0"
+  }
+}

@@ -5,6 +5,7 @@
 //! lottery. The game keeps every waiting person in every house's queue with the same
 //! `waiting_since`, so the four slots behave as one shared queue.
 
+use crate::telemetry::{V, log};
 use crate::ui::*;
 use crate::valley::Valley;
 use ::rand::SeedableRng;
@@ -152,6 +153,15 @@ impl Ch2 {
                 }
                 if a == PLAYER.0 {
                     self.wins += 1;
+                    log(
+                        2,
+                        "win",
+                        &[
+                            ("month", V::I(self.t as i64)),
+                            ("wait", V::I(wait as i64)),
+                            ("weighted", V::B(self.weighted)),
+                        ],
+                    );
                     self.valley.celebrate();
                     self.toast(&format!(
                         "Жребий ваш! Вы живёте у моря шесть месяцев. Вы ждали {wait} мес."
@@ -160,6 +170,18 @@ impl Ch2 {
             }
         }
         self.longest_ever = self.longest_ever.max(self.longest_now());
+        log(
+            2,
+            "advance",
+            &[
+                ("month", V::I(self.t as i64)),
+                ("weighted", V::B(self.weighted)),
+                ("in_queue", V::B(self.since.contains_key(&PLAYER.0))),
+                ("holding", V::B(self.holder_of(PLAYER.0).is_some())),
+                ("longest", V::I(self.longest_now() as i64)),
+                ("auto", V::B(self.auto)),
+            ],
+        );
         for (k, s) in self.slots.iter().enumerate() {
             self.valley.sea[k] = s.holder.map(|(h, _)| h == PLAYER);
         }
@@ -402,11 +424,20 @@ impl Ch2 {
             self.step >= 1 && !in_queue,
         ) {
             self.applied = true;
+            log(2, "apply", &[("month", V::I(self.t as i64))]);
             self.since.insert(PLAYER.0, self.t);
             self.toast("Вы в очереди. Каждый месяц ожидания прибавляет вам шансов.");
         }
         if ui.button(f, cell(1, 1, 1), "Купить дом", Style::Warn, self.step >= 3) {
             self.buy_attempts += 1;
+            log(
+                2,
+                "buy_attempt",
+                &[
+                    ("month", V::I(self.t as i64)),
+                    ("holding", V::B(self.holder_of(PLAYER.0).is_some())),
+                ],
+            );
             self.toast("Дом не продаётся: это право пожить у моря на срок, а не собственность. Купить, передать или выменять его нельзя — после срока он вернётся в лотерею.");
         }
         let rule = if self.weighted {
@@ -416,6 +447,15 @@ impl Ch2 {
         };
         if ui.button(f, cell(2, 1, 1), rule, Style::Secondary, self.step >= 4) {
             self.weighted = !self.weighted;
+            log(
+                2,
+                "rule",
+                &[
+                    ("weighted", V::B(self.weighted)),
+                    ("month", V::I(self.t as i64)),
+                    ("longest_ever", V::I(self.longest_ever as i64)),
+                ],
+            );
             self.longest_ever = self.longest_now();
             self.toast(if self.weighted {
                 "Вес ожидания включён: кто дольше ждёт, у того больше шанс."
@@ -424,6 +464,15 @@ impl Ch2 {
             });
         }
         if ui.button(f, cell(0, 2, 3), "Начать заново", Style::Ghost, self.t > 0) {
+            log(
+                2,
+                "reset",
+                &[
+                    ("month", V::I(self.t as i64)),
+                    ("longest_ever", V::I(self.longest_ever as i64)),
+                    ("weighted", V::B(self.weighted)),
+                ],
+            );
             self.reset();
         }
     }
