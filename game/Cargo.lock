@@ -358,6 +358,8 @@ name = "symb-game"
 version = "0.1.0"
 dependencies = [
  "macroquad",
+ "rand",
+ "rand_chacha",
  "symb-core",
 ]
 

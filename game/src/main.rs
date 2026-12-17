@@ -4,6 +4,7 @@
 //! reimplemented here: every issue / expire / consume goes through `symb_core::quota`, the same
 //! code the simulator uses. The game only draws what the referee decides.
 
+mod ch2;
 mod ui;
 mod valley;
 
@@ -116,7 +117,7 @@ impl Game {
             burned: 0,
             rejected: 0,
             toast: None,
-            valley: valley::Valley::new(),
+            valley: valley::Valley::new(false),
             shown_balance: 0.0,
         }
     }
@@ -221,6 +222,8 @@ fn window_conf() -> Conf {
 async fn main() {
     let fonts = Fonts::load();
     let mut g = Game::new();
+    let mut c2 = ch2::Ch2::new();
+    let mut chapter = 0usize;
     let mut ui = Ui::default();
 
     loop {
@@ -260,14 +263,34 @@ async fn main() {
         let title_size = if narrow { 19.0 } else { 26.0 };
         text(&fonts.bold, "Долина", pad, header_h * 0.48, title_size, INK);
         let tw = measure(&fonts.bold, "Долина", title_size);
-        text(
-            &fonts.regular,
-            "· Глава 1: Квоты, которые сгорают",
-            pad + tw + 8.0 * k,
-            header_h * 0.48,
-            if narrow { 14.0 } else { 19.0 },
-            MUTED,
-        );
+        let tabs: [&str; 2] = if narrow {
+            ["1 · Квоты", "2 · Дом у моря"]
+        } else {
+            [
+                "Глава 1 · Квоты, которые сгорают",
+                "Глава 2 · Лотерея на дом у моря",
+            ]
+        };
+        let mut tx = pad + tw + 14.0 * k;
+        let th = if narrow { 30.0 } else { 34.0 } * k;
+        for (n, label) in tabs.iter().enumerate() {
+            let w = measure(&fonts.bold, label, if narrow { 13.0 } else { 14.0 }) + 26.0 * k;
+            let style = if n == chapter {
+                Style::Primary
+            } else {
+                Style::Ghost
+            };
+            if ui.button(
+                &fonts,
+                Rect::new(tx, header_h * 0.48 - th * 0.72, w, th),
+                label,
+                style,
+                true,
+            ) {
+                chapter = n;
+            }
+            tx += w + 8.0 * k;
+        }
         text(
             &fonts.regular,
             "Человек — драйвер, ИИ — навигатор",
@@ -277,66 +300,41 @@ async fn main() {
             TEAL,
         );
 
-        // ---------- valley ----------
-        g.valley.update(dt);
-        g.valley.draw(valley_r, &fonts);
+        if chapter == 1 {
+            c2.frame(&mut ui, &fonts, valley_r, panel_r, side_r, dt, narrow);
+        } else {
+            // ---------- valley ----------
+            g.valley.update(dt);
+            g.valley.draw(valley_r, &fonts);
 
-        // ---------- auto ----------
-        if g.auto {
-            g.auto_timer += dt;
-            if g.auto_timer > 0.9 {
-                g.auto_timer = 0.0;
-                g.advance(panel_r);
+            // ---------- auto ----------
+            if g.auto {
+                g.auto_timer += dt;
+                if g.auto_timer > 0.9 {
+                    g.auto_timer = 0.0;
+                    g.advance(panel_r);
+                }
             }
+
+            // ---------- quota panel ----------
+            draw_panel(&mut g, panel_r, &fonts, dt, narrow);
+
+            // ---------- side: narrative + controls ----------
+            draw_side(&mut g, &mut ui, side_r, panel_r, &fonts, narrow);
+
+            // ---------- particles ----------
+            g.particles.retain_mut(|p| {
+                p.life -= dt;
+                p.pos += p.vel * dt;
+                p.vel.y += 30.0 * k * dt;
+                let a = (p.life / 1.2).clamp(0.0, 1.0);
+                draw_circle(p.pos.x, p.pos.y, p.size, Color { a, ..p.color });
+                p.life > 0.0
+            });
+
+            // ---------- toast ----------
+            draw_toast(&fonts, valley_r, &mut g.toast, dt, narrow);
         }
-
-        // ---------- quota panel ----------
-        draw_panel(&mut g, panel_r, &fonts, dt, narrow);
-
-        // ---------- side: narrative + controls ----------
-        draw_side(&mut g, &mut ui, side_r, panel_r, &fonts, narrow);
-
-        // ---------- particles ----------
-        g.particles.retain_mut(|p| {
-            p.life -= dt;
-            p.pos += p.vel * dt;
-            p.vel.y += 30.0 * k * dt;
-            let a = (p.life / 1.2).clamp(0.0, 1.0);
-            draw_circle(p.pos.x, p.pos.y, p.size, Color { a, ..p.color });
-            p.life > 0.0
-        });
-
-        // ---------- toast ----------
-        if let Some((msg, ttl)) = &mut g.toast {
-            *ttl -= dt;
-            let a = (*ttl).clamp(0.0, 0.4) / 0.4;
-            let size = if narrow { 14.0 } else { 16.0 };
-            let lines = wrap(&fonts.regular, msg, size, valley_r.w * 0.8);
-            let lh = size * 1.35 * k;
-            let w = lines
-                .iter()
-                .map(|l| measure(&fonts.regular, l, size))
-                .fold(0.0, f32::max)
-                + 32.0 * k;
-            let h = lh * lines.len() as f32 + 18.0 * k;
-            let x = valley_r.x + (valley_r.w - w) / 2.0;
-            let y = valley_r.y + 12.0 * k;
-            rrect(x, y, w, h, 10.0 * k, mix(INK, PAPER, a));
-            for (i, l) in lines.iter().enumerate() {
-                text(
-                    &fonts.regular,
-                    l,
-                    x + 16.0 * k,
-                    y + 9.0 * k + lh * (i as f32 + 0.78),
-                    size,
-                    mix(PAPER, mix(INK, PAPER, a), a),
-                );
-            }
-            if *ttl <= 0.0 {
-                g.toast = None;
-            }
-        }
-
         next_frame().await;
     }
 }
@@ -526,56 +524,14 @@ fn draw_side(g: &mut Game, ui: &mut Ui, r: Rect, panel: Rect, f: &Fonts, narrow:
     let card_h = r.h - buttons_h - metrics_h - 2.0 * gap;
 
     // Narrative card
-    rrect(r.x, r.y, r.w, card_h, 14.0 * k, CARD);
-    let inner_w = r.w - 36.0 * k;
-    let lines = wrap(&f.regular, STEPS[g.step], body, inner_w);
-    let lh = body * 1.42 * k;
-    let nav_h = 34.0 * k;
-    let step_label = format!("{} / {}", g.step + 1, STEPS.len());
-    text(
-        &f.bold,
-        &step_label,
-        r.x + 18.0 * k,
-        r.y + 26.0 * k,
-        body * 0.85,
-        TEAL,
+    story(
+        ui,
+        f,
+        Rect::new(r.x, r.y, r.w, card_h),
+        &STEPS,
+        &mut g.step,
+        body,
     );
-    let avail = card_h - 40.0 * k - nav_h - 14.0 * k;
-    let shown = ((avail / lh).floor() as usize).max(1);
-    for (i, l) in lines.iter().take(shown).enumerate() {
-        text(
-            &f.regular,
-            l,
-            r.x + 18.0 * k,
-            r.y + 34.0 * k + lh * (i as f32 + 0.85),
-            body,
-            INK,
-        );
-    }
-    let ny = r.y + card_h - nav_h - 12.0 * k;
-    let nb = 110.0 * k;
-    if g.step > 0
-        && ui.button(
-            f,
-            Rect::new(r.x + 18.0 * k, ny, nb, nav_h),
-            "← Назад",
-            Style::Ghost,
-            true,
-        )
-    {
-        g.step -= 1;
-    }
-    if g.step + 1 < STEPS.len()
-        && ui.button(
-            f,
-            Rect::new(r.right() - 18.0 * k - nb, ny, nb, nav_h),
-            "Дальше →",
-            Style::Primary,
-            true,
-        )
-    {
-        g.step += 1;
-    }
 
     // Metrics
     let my = r.y + card_h + gap;
@@ -630,11 +586,7 @@ fn draw_side(g: &mut Game, ui: &mut Ui, r: Rect, panel: Rect, f: &Fonts, narrow:
     ) {
         g.advance(panel);
     }
-    let auto_label = if g.auto {
-        "Пауза ❚❚"
-    } else {
-        "Авто ▶"
-    };
+    let auto_label = if g.auto { "Пауза" } else { "Авто" };
     if ui.button(f, cell(2, 0), auto_label, Style::Secondary, g.step >= 3) {
         g.auto = !g.auto;
     }

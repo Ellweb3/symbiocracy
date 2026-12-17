@@ -13,6 +13,7 @@ enum Tile {
     House { h: f32, roof: u8 },
     Tree,
     Garden,
+    SeaHouse(usize),
 }
 
 struct Person {
@@ -27,6 +28,8 @@ pub struct Valley {
     tiles: [[Tile; N]; N],
     people: Vec<Person>,
     pub month: usize,
+    /// Seaside houses (chapter 2): None = free, Some(true) = the player, Some(false) = a neighbour.
+    pub sea: [Option<bool>; 4],
     time: f32,
     joy: f32,
 }
@@ -34,7 +37,7 @@ pub struct Valley {
 const PLAYER: (usize, usize) = (3, 4);
 
 impl Valley {
-    pub fn new() -> Self {
+    pub fn new(with_sea_houses: bool) -> Self {
         rand::srand(7);
         let mut tiles = [[Tile::Grass; N]; N];
         for (j, row) in tiles.iter_mut().enumerate() {
@@ -61,6 +64,11 @@ impl Valley {
             }
         }
         tiles[PLAYER.1][PLAYER.0] = Tile::House { h: 0.7, roof: 9 };
+        if with_sea_houses {
+            for (n, j) in [1usize, 3, 5, 7].into_iter().enumerate() {
+                tiles[j][N - 3] = Tile::SeaHouse(n);
+            }
+        }
         let palette = [AMBER, SKY, TEAL, INK, Color::new(0.66, 0.32, 0.36, 1.0)];
         let people = (0..26)
             .map(|i| {
@@ -78,6 +86,7 @@ impl Valley {
             tiles,
             people,
             month: 0,
+            sea: [None; 4],
             time: 0.0,
             joy: 0.0,
         }
@@ -190,7 +199,7 @@ impl Valley {
                         let w = (self.time * 1.3 + (i + j) as f32 * 0.9).sin() * 0.03;
                         Color::new(0.36 + w, 0.62 + w, 0.70 + w, 1.0)
                     }
-                    Tile::Sand => Color::new(0.90, 0.83, 0.66, 1.0),
+                    Tile::Sand | Tile::SeaHouse(_) => Color::new(0.90, 0.83, 0.66, 1.0),
                     Tile::Garden => Color::new(grass.r * 0.86, grass.g * 0.8, grass.b * 0.62, 1.0),
                     _ => grass,
                 };
@@ -220,7 +229,7 @@ impl Valley {
         let mut objs: Vec<(f32, usize, usize, Option<usize>)> = Vec::new();
         for (j, row) in self.tiles.iter().enumerate() {
             for (i, tile) in row.iter().enumerate() {
-                if matches!(tile, Tile::House { .. } | Tile::Tree) {
+                if matches!(tile, Tile::House { .. } | Tile::Tree | Tile::SeaHouse(_)) {
                     objs.push((i as f32 + j as f32 + 1.0, i, j, None));
                 }
             }
@@ -290,33 +299,46 @@ impl Valley {
                 }
                 Tile::House { h, roof } => {
                     let player = (i, j) == PLAYER;
-                    house(center, tw * 0.62, th * 0.62, tw * h * 0.55, roof, player);
+                    house(
+                        center,
+                        tw * 0.62,
+                        th * 0.62,
+                        tw * h * 0.55,
+                        roof,
+                        player,
+                        None,
+                    );
                     if player {
                         let bob = (self.time * 2.5).sin() * 3.0 * k;
-                        let tip = vec2(center.x, center.y - tw * h * 0.55 - th * 1.25 + bob);
-                        draw_triangle(
-                            tip,
-                            vec2(tip.x - 7.0 * k, tip.y - 11.0 * k),
-                            vec2(tip.x + 7.0 * k, tip.y - 11.0 * k),
-                            TEAL,
+                        pin(
+                            f,
+                            vec2(center.x, center.y - tw * h * 0.55 - th * 1.25 + bob),
+                            "ваш дом",
                         );
-                        let label = "ваш дом";
-                        let lw = measure(&f.bold, label, 12.0);
-                        rrect(
-                            tip.x - lw / 2.0 - 7.0 * k,
-                            tip.y - 32.0 * k,
-                            lw + 14.0 * k,
-                            20.0 * k,
-                            6.0 * k,
-                            TEAL,
-                        );
-                        text(
-                            &f.bold,
-                            label,
-                            tip.x - lw / 2.0,
-                            tip.y - 18.0 * k,
-                            12.0,
-                            CARD,
+                    }
+                }
+                Tile::SeaHouse(n) => {
+                    let state = self.sea[n];
+                    let roof = match state {
+                        None => Color::new(0.80, 0.78, 0.74, 1.0),
+                        Some(true) => TEAL,
+                        Some(false) => AMBER,
+                    };
+                    house(
+                        center,
+                        tw * 0.62,
+                        th * 0.62,
+                        tw * 0.42,
+                        0,
+                        false,
+                        Some(roof),
+                    );
+                    if state == Some(true) {
+                        let bob = (self.time * 2.5).sin() * 3.0 * k;
+                        pin(
+                            f,
+                            vec2(center.x, center.y - tw * 0.42 - th * 1.25 + bob),
+                            "вы у моря",
                         );
                     }
                 }
@@ -345,7 +367,7 @@ fn diamond(p: Vec2, tw: f32, th: f32, c: Color) {
 }
 
 /// An isometric box with a pitched roof; `c` is the footprint center.
-fn house(c: Vec2, w: f32, h: f32, height: f32, roof: u8, player: bool) {
+fn house(c: Vec2, w: f32, h: f32, height: f32, roof: u8, player: bool, roof_color: Option<Color>) {
     let walls = Color::new(0.97, 0.94, 0.88, 1.0);
     let left = Color::new(0.86, 0.82, 0.75, 1.0);
     let roofs = [
@@ -353,11 +375,11 @@ fn house(c: Vec2, w: f32, h: f32, height: f32, roof: u8, player: bool) {
         Color::new(0.45, 0.42, 0.40, 1.0),
         Color::new(0.62, 0.48, 0.30, 1.0),
     ];
-    let rc = if player {
+    let rc = roof_color.unwrap_or(if player {
         TEAL
     } else {
         roofs[roof as usize % 3]
-    };
+    });
     let (l, b, r) = (
         vec2(c.x - w / 2.0, c.y),
         vec2(c.x, c.y + h / 2.0),
@@ -399,4 +421,32 @@ fn house(c: Vec2, w: f32, h: f32, height: f32, roof: u8, player: bool) {
     draw_triangle(l + up, ridge_l, top, rc);
     draw_triangle(top, ridge_l, ridge_r, rc);
     draw_triangle(top, ridge_r, r + up, rc);
+}
+
+/// A label pin pointing down at `tip`.
+fn pin(f: &Fonts, tip: Vec2, label: &str) {
+    let k = dpi();
+    draw_triangle(
+        tip,
+        vec2(tip.x - 7.0 * k, tip.y - 11.0 * k),
+        vec2(tip.x + 7.0 * k, tip.y - 11.0 * k),
+        TEAL,
+    );
+    let lw = measure(&f.bold, label, 12.0);
+    rrect(
+        tip.x - lw / 2.0 - 7.0 * k,
+        tip.y - 32.0 * k,
+        lw + 14.0 * k,
+        20.0 * k,
+        6.0 * k,
+        TEAL,
+    );
+    text(
+        &f.bold,
+        label,
+        tip.x - lw / 2.0,
+        tip.y - 18.0 * k,
+        12.0,
+        CARD,
+    );
 }

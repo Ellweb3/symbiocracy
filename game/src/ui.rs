@@ -196,3 +196,96 @@ impl Ui {
                 .is_some_and(|p| r.contains(p) && r.contains(m))
     }
 }
+
+/// The narrative card with step counter and back / next navigation.
+pub fn story(ui: &mut Ui, f: &Fonts, r: Rect, steps: &[&str], step: &mut usize, body: f32) {
+    let k = dpi();
+    rrect(r.x, r.y, r.w, r.h, 14.0 * k, CARD);
+    let nav_h = 34.0 * k;
+    let avail = r.h - 40.0 * k - nav_h - 14.0 * k;
+    // Shrink the text until the whole step fits the card.
+    let mut body = body;
+    let mut lines = wrap(&f.regular, steps[*step], body, r.w - 36.0 * k);
+    while body > 11.0 && lines.len() as f32 * body * 1.42 * k > avail {
+        body -= 0.5;
+        lines = wrap(&f.regular, steps[*step], body, r.w - 36.0 * k);
+    }
+    let lh = body * 1.42 * k;
+    let label = format!("{} / {}", *step + 1, steps.len());
+    text(
+        &f.bold,
+        &label,
+        r.x + 18.0 * k,
+        r.y + 26.0 * k,
+        body * 0.85,
+        TEAL,
+    );
+    let shown = ((avail / lh).floor() as usize).max(1);
+    for (i, l) in lines.iter().take(shown).enumerate() {
+        text(
+            &f.regular,
+            l,
+            r.x + 18.0 * k,
+            r.y + 34.0 * k + lh * (i as f32 + 0.85),
+            body,
+            INK,
+        );
+    }
+    let ny = r.y + r.h - nav_h - 12.0 * k;
+    let nb = 110.0 * k;
+    if *step > 0
+        && ui.button(
+            f,
+            Rect::new(r.x + 18.0 * k, ny, nb, nav_h),
+            "← Назад",
+            Style::Ghost,
+            true,
+        )
+    {
+        *step -= 1;
+    }
+    if *step + 1 < steps.len()
+        && ui.button(
+            f,
+            Rect::new(r.right() - 18.0 * k - nb, ny, nb, nav_h),
+            "Дальше →",
+            Style::Primary,
+            true,
+        )
+    {
+        *step += 1;
+    }
+}
+
+/// A dark message bubble at the top of `area` that fades out.
+pub fn draw_toast(f: &Fonts, area: Rect, toast: &mut Option<(String, f32)>, dt: f32, narrow: bool) {
+    let k = dpi();
+    let Some((msg, ttl)) = toast else { return };
+    *ttl -= dt;
+    let a = (*ttl).clamp(0.0, 0.4) / 0.4;
+    let size = if narrow { 14.0 } else { 16.0 };
+    let lines = wrap(&f.regular, msg, size, area.w * 0.8);
+    let lh = size * 1.35 * k;
+    let w = lines
+        .iter()
+        .map(|l| measure(&f.regular, l, size))
+        .fold(0.0, f32::max)
+        + 32.0 * k;
+    let h = lh * lines.len() as f32 + 18.0 * k;
+    let x = area.x + (area.w - w) / 2.0;
+    let y = area.y + 12.0 * k;
+    rrect(x, y, w, h, 10.0 * k, mix(INK, PAPER, a));
+    for (i, l) in lines.iter().enumerate() {
+        text(
+            &f.regular,
+            l,
+            x + 16.0 * k,
+            y + 9.0 * k + lh * (i as f32 + 0.78),
+            size,
+            mix(PAPER, mix(INK, PAPER, a), a),
+        );
+    }
+    if *ttl <= 0.0 {
+        *toast = None;
+    }
+}

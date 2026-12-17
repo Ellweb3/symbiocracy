@@ -210,6 +210,7 @@ page = f"""<!DOCTYPE html>
     <h1>{html.escape(t_main)}</h1>
     <p class="sub">{html.escape(t_sub[:1].upper() + t_sub[1:])}</p>
     <div class="motto"><span>Человек — <b>драйвер</b></span><span>ИИ — <i>навигатор</i></span><span>Руль — у людей</span></div>
+    <a class="play" href="valley/">Сыграть в «Долину» — проверить правила руками →</a>
     <div class="meta">Исследовательский проект · декабрь 2026 · {len(toc) - 1} глав · {len(order)} источников · ~{minutes} мин чтения</div>
   </div>
   <a class="scroll" href="#start">↓ ЧИТАТЬ</a>

@@ -160,3 +160,6 @@ a.cite { scroll-margin-top: 40vh; }
 section.ai-rights ul { list-style: none; padding: 0; margin: 20px 0 32px; display: grid; gap: 10px; }
 section.ai-rights li { padding: 14px 18px; border-radius: 12px; background: var(--paper-2); border-left: 3px solid var(--accent); font: 400 15.5px/1.55 var(--sans); }
 section.ai-rights li strong { color: var(--accent); }
+
+.play { display: inline-block; margin-top: 28px; padding: 14px 22px; border-radius: 999px; background: var(--accent); color: #fff; font: 700 17px/1.2 var(--sans); text-decoration: none; box-shadow: 0 6px 18px rgba(14,94,91,.25); transition: transform .15s ease, box-shadow .15s ease; }
+.play:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(14,94,91,.3); }
