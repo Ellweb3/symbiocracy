@@ -24,9 +24,14 @@ Symbiocracy is a design for a political-economic system after the AI singularity
 - **Development encouraged, never imposed.** Only harm to others is restricted; many separate
   status ladders; no social credit score.
 
-The full design (in Russian, English translation in progress) is in
-[`charter/ru/symbiocracy-report.md`](charter/ru/symbiocracy-report.md), with 128 cited sources.
-A readable web version: https://simbiokratiya.netlify.app
+The full design is in [`charter/en/symbiocracy-report.md`](charter/en/symbiocracy-report.md)
+(Russian original: [`charter/ru/`](charter/ru/symbiocracy-report.md)), with 128 cited sources.
+A readable web version: https://simbiokratiya.netlify.app (Russian: https://simbiokratiya.netlify.app/ru/).
+Try the rules by hand in the browser game **The Valley**: https://simbiokratiya.netlify.app/valley/
+
+**Disagree? Good.** Every section of the site and every chapter of the game has a feedback button,
+and there are issue templates for critique, loopholes and amendments. All the ways to take part:
+[FEEDBACK.md](FEEDBACK.md) · [по-русски](FEEDBACK.ru.md).
 
 This repository turns that text into something that can be **checked and attacked**:
 

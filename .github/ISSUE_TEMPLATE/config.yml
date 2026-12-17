@@ -1,5 +1,11 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Quick feedback without a GitHub account
+    url: https://simbiokratiya.netlify.app/#join
+    about: Every section of the site and the game has a feedback button — anonymous, contact optional.
+  - name: Open discussion
+    url: https://github.com/Ellweb3/symbiocracy/discussions
+    about: Questions, broad objections and ideas that are not ready to be an issue yet.
   - name: Propose a mechanism or a Charter change
     url: https://github.com/Ellweb3/symbiocracy/blob/main/rfcs/0000-template.md
     about: Bigger changes go through an RFC pull request.

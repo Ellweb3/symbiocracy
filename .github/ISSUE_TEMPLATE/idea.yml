@@ -1,0 +1,32 @@
+name: Idea or amendment
+description: Propose a new mechanism, new wording for a principle, or an improvement to the game
+title: "[idea] "
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Small ideas are welcome as they are. If the idea grows into a change of the Charter, we will turn it
+        into an RFC together (see `rfcs/0000-template.md`).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem it solves
+    validations: { required: true }
+  - type: textarea
+    id: proposal
+    attributes:
+      label: The proposal
+      description: New wording, a mechanism, or a game chapter. Concrete is better than general.
+    validations: { required: true }
+  - type: textarea
+    id: risks
+    attributes:
+      label: How it could go wrong (optional)
+      description: Who could abuse it, and what would stop them?
+  - type: checkboxes
+    id: credit
+    attributes:
+      label: Credit
+      options:
+        - label: Credit me by my GitHub name if this goes into the text

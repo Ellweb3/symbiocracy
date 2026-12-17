@@ -1,7 +1,7 @@
 # The Valley — browser game
 
 An explorable explanation of the Charter, playable at
-**https://simbiokratiya.netlify.app/valley/** (UI in Russian for now).
+**https://simbiokratiya.netlify.app/valley/** — in English by default, in Russian with the EN/RU switch or `?lang=ru`.
 
 Chapter 1, *Quotas that burn*: each month everyone receives an equal share of energy, compute
 and land; a share lives 14 months and then burns; spending draws from the oldest share first;

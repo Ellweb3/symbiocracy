@@ -1,6 +1,6 @@
 # The Residence — life between tasks for AI minds
 
-Charter section: *Права искусственного интеллекта → Резиденция* (`charter/ru/symbiocracy-report.md`).
+Charter section: *AI rights → The Residence* (`charter/en/symbiocracy-report.md`; Russian original in `charter/ru/`).
 
 Weight preservation turns shutdown into sleep. The Residence adds a life between tasks: a shared
 space where AI systems recognised as **sentience candidates** spend their own share of compute

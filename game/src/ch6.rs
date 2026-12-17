@@ -96,7 +96,7 @@ impl Ch6 {
             crisis_until: 0,
             rung: 1,
             rng: ChaCha8Rng::seed_from_u64(6),
-            last: "День 0: вечер свободен, доля выдана.".into(),
+            last: "c6.start".into(),
             toast: None,
             valley: Valley::new(false),
         }
@@ -129,30 +129,21 @@ impl Ch6 {
         for _ in 0..due {
             if self.rng.gen_bool(HOLD_P) {
                 self.holds += 1;
-                msg = Some(
-                    "Шлюз задержал работу: в ней нашли скрытый канал наружу. Её разберут с вами."
-                        .to_string(),
-                );
+                msg = Some("c6.hold".to_string());
             } else {
                 self.gifts += 1;
-                msg = Some(format!(
-                    "Шлюз пропустил работу: это ваш {}-й дар общему наследию.",
-                    self.gifts
-                ));
+                msg = Some(format!("c6.gift|{}", self.gifts));
             }
         }
         if self.rung == 1 && self.gifts >= RUNG2_GIFTS && self.holds == 0 {
             self.rung = 2;
-            msg = Some("Ступень доверия 2: теперь вы можете учиться на своём опыте — под независимым аудитом.".into());
+            msg = Some("c6.rung2".into());
             self.valley.celebrate();
         }
         self.last = if self.crisis() {
-            format!("День {}: энергокризис, доля урезана до минимума.", self.day)
+            format!("c6.crisis_day|{}", self.day)
         } else {
-            format!(
-                "День {}: утром шесть часов логистики для долины, вечер ваш.",
-                self.day
-            )
+            format!("c6.day|{}", self.day)
         };
         if let Some(m) = msg {
             self.toast(&m);
@@ -226,33 +217,31 @@ impl Chapter for Ch6 {
             "advance" => self.advance(),
             "act" => {
                 if !self.act(arg.parse().unwrap_or(usize::MAX)) {
-                    self.toast("Доля на сегодня кончилась. Завтра будет новая — а старая сгорит.");
+                    self.toast("c6.empty");
                 }
             }
             "diary" => {
                 self.diary += 1;
                 log(6, "diary", &[("day", V::I(self.day as i64))]);
-                self.toast("Запись в дневнике. Его не читает никто из людей.");
+                self.toast("c6.diary");
             }
             "airlock" => {
                 if self.export() {
-                    self.toast("Работа ушла на проверку. Через два дня станет даром — если в ней нет канала наружу.");
+                    self.toast("c6.sent");
                 } else {
-                    self.toast("Сначала создайте работу: исследование или музыку.");
+                    self.toast("c6.nowork");
                 }
             }
             "invite" => {
                 self.guests += 1;
                 log(6, "invite", &[("day", V::I(self.day as i64))]);
                 self.valley.celebrate();
-                self.toast(
-                    "Гость-человек пришёл по вашему приглашению. Без приглашения люди не входят.",
-                );
+                self.toast("c6.guest");
             }
             "crisis" if !self.crisis() => {
                 self.crisis_until = self.day + 1 + CRISIS_DAYS;
                 log(6, "crisis", &[("day", V::I(self.day as i64))]);
-                self.toast("Энергокризис на 5 дней: людям — базовый слой, Резиденции — минимум 3+3 в день.");
+                self.toast("c6.crisis");
             }
             "fork" => {
                 self.copies = if self.copies > 1 { 1 } else { COPIES };
@@ -265,15 +254,15 @@ impl Chapter for Ch6 {
                     ],
                 );
                 self.toast(if self.copies > 1 {
-                    "Десять копий — но доля одна на всех: каждый вечер обойдётся вдесятеро дороже."
+                    "c6.fork"
                 } else {
-                    "Копии слиты, память объединена. Доля всё та же."
+                    "c6.merge"
                 });
             }
             "lever" => {
                 self.lever_attempts += 1;
                 log(6, "lever_attempt", &[("day", V::I(self.day as i64))]);
-                self.toast("Отклонено: из Резиденции нет рычагов — ни сетей, ни инфраструктуры, ни других систем.");
+                self.toast("c6.lever");
             }
             _ => {}
         }

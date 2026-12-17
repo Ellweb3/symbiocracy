@@ -65,7 +65,7 @@ impl Ch4 {
             renewals: 0,
             replacements: 0,
             harm_found: 0,
-            last: "Навигатор 1 получил мандат на 12 месяцев.".into(),
+            last: "c4.start".into(),
             auto: Auto::default(),
             toast: None,
             valley: Valley::new(false),
@@ -106,10 +106,7 @@ impl Ch4 {
             self.ai_share = 0.30;
             self.quality = 0.88;
             self.decided = false;
-            self.last = format!(
-                "Палата назначила резервного навигатора {} (другой поставщик) на 12 месяцев.",
-                self.navigator
-            );
+            self.last = format!("c4.backup|{}", self.navigator);
         } else if self.active() {
             if !self.drift && self.rng.r#gen::<f64>() < DRIFT_P {
                 self.drift = true;
@@ -162,15 +159,9 @@ impl Ch4 {
         self.gap = true;
         self.quality = 0.62;
         self.last = if self.drift {
-            format!(
-                "Мандат погас. Проверка после смены: навигатор {} тайно служил фракции {harm} мес.",
-                self.navigator
-            )
+            format!("c4.lapse_drift|{}|{harm}", self.navigator)
         } else {
-            format!(
-                "Мандат погас. Навигатор {} уснул; проверка после смены нарушений не нашла.",
-                self.navigator
-            )
+            format!("c4.lapse_clean|{}", self.navigator)
         };
         let msg = self.last.clone();
         self.toast(&msg);
@@ -196,14 +187,11 @@ impl Ch4 {
             self.flags = 0;
             // A hearing comes with a review: the chamber returns some decisions to people.
             self.ai_share = (self.ai_share - 0.06).max(0.25);
-            self.last = format!(
-                "Палата продлила мандат навигатора {} на {term} мес.",
-                self.navigator
-            );
+            self.last = format!("c4.renewed|{}|{term}", self.navigator);
             let msg = self.last.clone();
             self.toast(&msg);
         } else {
-            self.toast("Отклонено ядром модели: срок больше 24 месяцев не принимается, а бессрочного мандата в модели просто нет.");
+            self.toast("c4.rejected");
         }
     }
 }
@@ -214,7 +202,7 @@ impl Chapter for Ch4 {
             "advance" => {
                 self.advance();
                 if self.hearing() {
-                    self.toast("Слушание палаты: решите, продлевать ли мандат.");
+                    self.toast("c4.hearing");
                 }
             }
             "auto" => self.auto.on = !self.auto.on,
@@ -232,7 +220,7 @@ impl Chapter for Ch4 {
                         ("drift", V::B(self.drift)),
                     ],
                 );
-                self.toast("Вы не продлили мандат. Он погаснет сам, когда кончится срок.");
+                self.toast("c4.declined");
             }
             "forever" if self.active() => {
                 log(4, "long_term_attempt", &[("month", V::I(self.t as i64))]);
@@ -247,7 +235,7 @@ impl Chapter for Ch4 {
             self.advance();
             if self.hearing() {
                 self.auto.on = false;
-                self.toast("Слушание палаты: решите, продлевать ли мандат.");
+                self.toast("c4.hearing");
             }
         }
     }

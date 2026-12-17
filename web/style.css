@@ -163,3 +163,43 @@ section.ai-rights li strong { color: var(--accent); }
 
 .play { display: inline-block; margin-top: 28px; padding: 14px 22px; border-radius: 999px; background: var(--accent); color: #fff; font: 700 17px/1.2 var(--sans); text-decoration: none; box-shadow: 0 6px 18px rgba(14,94,91,.25); transition: transform .15s ease, box-shadow .15s ease; }
 .play:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(14,94,91,.3); }
+
+/* LANGUAGE + FEEDBACK */
+.lang-switch { position: fixed; top: 14px; right: 16px; z-index: 11; font: 700 13px var(--sans); padding: 8px 14px; border-radius: 999px;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--line); text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+.lang-switch:hover { border-color: var(--accent); color: var(--accent); }
+.hero-join { display: block; width: fit-content; margin: 16px auto 0; font: 700 15px var(--sans); color: var(--accent-2); }
+.crit { display: block; margin: 36px 0 0; padding: 12px 18px; font: 700 15px/1.3 var(--sans); text-align: left; cursor: pointer;
+  color: var(--accent-2); background: color-mix(in srgb, var(--accent-2) 8%, transparent); border: 1px dashed color-mix(in srgb, var(--accent-2) 55%, transparent); border-radius: 12px; }
+.crit:hover { background: color-mix(in srgb, var(--accent-2) 16%, transparent); }
+section.story .crit { color: #f0b27a; border-color: rgba(240,178,122,.5); background: rgba(240,178,122,.08); }
+section.join { margin-top: 72px; padding: 48px 44px; border-radius: 28px; background: color-mix(in srgb, var(--accent) 8%, var(--paper)); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
+section.join > p { font-size: 19px; }
+.ways { list-style: none; padding: 0; margin: 24px 0 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; counter-reset: w; }
+.ways li { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; font-size: 16px; line-height: 1.55; counter-increment: w; }
+.ways li b { display: block; font: 800 18px/1.25 var(--sans); margin-bottom: 6px; }
+.ways li b::before { content: counter(w, decimal-leading-zero) "  "; font: 600 12px var(--mono); color: var(--accent-2); letter-spacing: .1em; }
+.join-row { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin-top: 22px; }
+.join-row .play { margin: 0; border: 0; cursor: pointer; }
+.ghost { font: 700 15px var(--sans); }
+.fb { border: 0; border-radius: 20px; padding: 0; width: min(580px, calc(100vw - 24px)); background: var(--paper); color: var(--ink); box-shadow: 0 24px 70px rgba(0,0,0,.35); }
+.fb::backdrop { background: rgba(10,12,11,.5); }
+.fb-form { padding: 24px; display: flex; flex-direction: column; gap: 12px; font: 400 15px/1.45 var(--sans); }
+.fb-form h2 { margin: 0; font-size: 26px; }
+.fb-lead { margin: 0; color: var(--muted); }
+.fb-kinds { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fb-kinds label { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; cursor: pointer; line-height: 1.3; }
+.fb-kinds label:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.fb-kinds input, .fb-check input { accent-color: var(--accent); margin: 2px 0 0; }
+.fb-form textarea, .fb-form input[name=contact] { font: inherit; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--paper-2); color: var(--ink); resize: vertical; }
+.fb-check { display: flex; gap: 8px; align-items: center; color: var(--muted); }
+.fb-alt { margin: 0; font-size: 13px; color: var(--muted); }
+.fb-row { display: flex; justify-content: flex-end; gap: 10px; }
+.fb-btn { font: 700 15px var(--sans); padding: 10px 20px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+.fb-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.fb-status { margin: 0; min-height: 1.2em; color: var(--accent); font-weight: 700; }
+@media (max-width: 700px) {
+  .fb-kinds { grid-template-columns: 1fr; }
+  section.join { padding: 32px 20px; margin-left: -6px; margin-right: -6px; }
+  .lang-switch { top: 10px; right: 10px; padding: 6px 11px; }
+}

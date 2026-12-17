@@ -1,0 +1,30 @@
+name: Loophole
+description: A way someone could game a rule — buy influence, hoard, capture the Chamber or a Navigator
+title: "[loophole] "
+labels: ["loophole"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Loopholes are the most valuable feedback we get. Strong ones become scenarios in `scenarios/` and in The Valley.
+  - type: input
+    id: rule
+    attributes:
+      label: Which rule it defeats
+      placeholder: e.g. quotas cannot be transferred
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: How it works, step by step
+      description: Who does what, with what resources, and what they end up with.
+    validations: { required: true }
+  - type: textarea
+    id: scale
+    attributes:
+      label: How far it scales (optional)
+      description: One person? A faction of 10%? Does it get easier or harder over time?
+  - type: textarea
+    id: counter
+    attributes:
+      label: A possible countermeasure (optional)

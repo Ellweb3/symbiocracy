@@ -23,7 +23,7 @@ use ui::*;
 
 fn window_conf() -> Conf {
     Conf {
-        window_title: "Долина · Симбиократия".into(),
+        window_title: "The Valley · Symbiocracy".into(),
         window_width: 1280,
         window_height: 800,
         high_dpi: true,
@@ -54,7 +54,9 @@ async fn main() {
         // Commands from the page: "chapter:N" or "name[:arg]" for the current chapter.
         while let Some(c) = bridge::poll() {
             let (name, arg) = c.split_once(':').unwrap_or((c.as_str(), ""));
-            if name == "chapter" {
+            if name == "lang" {
+                set_russian(arg == "ru");
+            } else if name == "chapter" {
                 if let Ok(n) = arg.parse::<usize>()
                     && n < chapters.len()
                 {

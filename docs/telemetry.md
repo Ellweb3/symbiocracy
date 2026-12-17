@@ -62,3 +62,12 @@ Aggregated, anonymous summaries may be published in this repository. Raw logs ar
 
 Later (M3) the same situations will be posed to decision models (Gemini Decision 2, Jev) and to
 rule agents, and the gap between their choices and human choices becomes a calibration target.
+
+## Feedback messages
+
+Separately from gameplay events, the site and the game have a feedback form (critique, ideas, loopholes;
+see [FEEDBACK.md](../FEEDBACK.md)). It is sent only when a person presses *Send*. `POST /api/feedback`
+stores the text, its kind, the chapter or site section, the language, the date, the "may quote" flag and —
+only if typed in — a contact, in the Netlify Blobs store `valley-feedback`. No IP address or user agent is
+stored. Maintainers read it with `scripts/feedback_digest.py` (contacts are hidden unless `--contacts`).
+

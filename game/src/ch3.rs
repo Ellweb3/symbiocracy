@@ -118,7 +118,7 @@ impl Chapter for Ch3 {
                 );
                 self.show_in_valley();
                 if seats >= self.threshold() {
-                    self.toast(&format!("Редкий случай: фракция получила {seats} мест из 15. Через год палата сменится."));
+                    self.toast(&format!("c3.rare|{seats}"));
                 }
             }
             "draw1000" => {
@@ -171,7 +171,7 @@ impl Chapter for Ch3 {
                         ("draws", V::I(self.draws as i64)),
                     ],
                 );
-                self.toast("Нечем и некого. Денег нет, квоты не передаются, а состав палаты до жеребьёвки не знает никто. Голосование тайное, и через год палата сменится целиком.");
+                self.toast("c3.bribe");
             }
             _ => {}
         }

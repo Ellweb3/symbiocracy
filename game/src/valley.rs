@@ -339,7 +339,7 @@ impl Valley {
                         pin(
                             f,
                             vec2(center.x, center.y - tw * h * 0.55 - th * 1.25 + bob),
-                            "ваш дом",
+                            tr("your home", "ваш дом"),
                         );
                     }
                 }
@@ -364,7 +364,7 @@ impl Valley {
                         pin(
                             f,
                             vec2(center.x, center.y - tw * 0.42 - th * 1.25 + bob),
-                            "вы у моря",
+                            tr("you, by the sea", "вы у моря"),
                         );
                     }
                 }

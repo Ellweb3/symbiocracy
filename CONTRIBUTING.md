@@ -2,6 +2,9 @@
 
 Thank you for wanting to improve — or break — this model. Both are equally welcome.
 
+No code needed? See [FEEDBACK.md](FEEDBACK.md) — eight ways to criticize the Charter and propose ideas,
+from a one-line comment on the site to a formal failure scenario.
+
 ## Ground rules
 
 1. **Critique comes with a scenario.** "This will never work" is not actionable. "Under parameters
@@ -20,12 +23,13 @@ Thank you for wanting to improve — or break — this model. Both are equally w
 
 | You want to… | Do this |
 |---|---|
+| Criticize a rule, report a loophole, suggest an idea | Use the **Critique**, **Loophole** or **Idea** issue templates, or the feedback buttons on the site and in the game |
 | Show the model fails | Open a **Failure scenario** issue, ideally with a failing TOML scenario |
 | Dispute a number | Open a **Challenge a parameter** issue or PR to `assumptions/registry.toml` |
 | Propose a new mechanism or change the Charter | Write an RFC (copy `rfcs/0000-template.md`) |
 | Prove something | PR to `spec/` with the theorem and a plain-English statement in `spec/README.md` |
 | Improve the simulator | PR to `sim/`; keep `cargo fmt`, `clippy -D warnings` and tests green |
-| Translate | PRs to `charter/<lang>/` are very welcome (English first) |
+| Translate | PRs to `charter/<lang>/` are very welcome; `charter/en/` is the reference translation of `charter/ru/` |
 
 ## Development
 

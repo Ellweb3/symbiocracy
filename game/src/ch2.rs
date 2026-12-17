@@ -114,9 +114,7 @@ impl Ch2 {
                     self.since.insert(a, self.t);
                 }
                 if a == PLAYER.0 {
-                    self.toast(
-                        "Ваши полгода у моря закончились. Дом вернулся в лотерею, и вы снова в очереди.",
-                    );
+                    self.toast("c2.ended");
                 }
             }
         }
@@ -147,9 +145,7 @@ impl Ch2 {
                         ],
                     );
                     self.valley.celebrate();
-                    self.toast(&format!(
-                        "Жребий ваш! Вы живёте у моря шесть месяцев. Вы ждали {wait} мес."
-                    ));
+                    self.toast(&format!("c2.won|{wait}"));
                 }
             }
         }
@@ -188,7 +184,7 @@ impl Chapter for Ch2 {
                     self.applied = true;
                     log(2, "apply", &[("month", V::I(self.t as i64))]);
                     self.since.insert(PLAYER.0, self.t);
-                    self.toast("Вы в очереди. Каждый месяц ожидания прибавляет вам шансов.");
+                    self.toast("c2.queued");
                 }
             }
             "buy" => {
@@ -201,7 +197,7 @@ impl Chapter for Ch2 {
                         ("holding", V::B(self.holder_of(PLAYER.0).is_some())),
                     ],
                 );
-                self.toast("Дом не продаётся: это право пожить у моря на срок, а не собственность. Купить, передать или выменять его нельзя — после срока он вернётся в лотерею.");
+                self.toast("c2.buy");
             }
             "rule" => {
                 self.weighted = !self.weighted;
@@ -216,9 +212,9 @@ impl Chapter for Ch2 {
                 );
                 self.longest_ever = self.longest_now();
                 self.toast(if self.weighted {
-                    "Вес ожидания включён: кто дольше ждёт, у того больше шанс."
+                    "c2.weighted"
                 } else {
-                    "Обычная лотерея: у всех равный шанс, сколько бы они ни ждали."
+                    "c2.plain"
                 });
             }
             "reset" => {

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f3ec">
-<title>Долина · игра о Симбиократии</title>
-<meta name="description" content="Игра-объяснение Симбиократии: квоты, которые сгорают, лотерея на дом у моря, палата по жребию, мандат ИИ, тайная лояльность и Резиденция.">
+<title>The Valley · a game about Symbiocracy</title>
+<meta name="description" content="A playable explainer of Symbiocracy: quotas that burn, a seaside lottery, a chamber drawn by lot, an AI mandate, hidden loyalty and the Residence.">
 <link rel="preload" href="fonts/pt-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="fonts/pt-Bold.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -13,23 +13,23 @@
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><b>Долина</b><span>Человек — драйвер, ИИ — навигатор</span></div>
-    <nav class="tabs" id="tabs" aria-label="Главы"></nav>
+    <a class="brand" href="/"><b>The Valley</b><span>The human is the driver, the AI is the navigator</span></a>
+    <nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+    <div class="top-end">
+      <button class="fb-open" id="fb-open" data-feedback="idea">Feedback</button>
+      <div class="lang" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="ru">RU</button></div>
+    </div>
   </header>
   <main class="stage">
-    <div id="loading">Долина просыпается…</div>
-    <canvas id="glcanvas" tabindex="-1" aria-label="Долина"></canvas>
+    <div id="loading">The valley is waking up…</div>
+    <canvas id="glcanvas" tabindex="-1" aria-label="The Valley"></canvas>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </main>
   <aside class="sheet" id="sheet"></aside>
 </div>
 
-<div id="consent" hidden>
-  <b>Помогите улучшить модель.</b> Можно анонимно записывать ваши ходы в игре — какие решения вы принимаете и где ищете лазейки.
-  Мы не сохраняем ни имя, ни IP-адрес, только случайный номер игры. Данные идут на калибровку открытой модели
-  (<a href="https://github.com/Ellweb3/symbiocracy/blob/main/docs/telemetry.md" target="_blank" rel="noopener">что именно пишется</a>).
-  <div class="row"><button class="yes">Да, записывать</button><button class="no">Нет, спасибо</button></div>
-</div>
+<div id="consent" hidden></div>
+<dialog id="fb" class="fb"></dialog>
 
 <script src="mq_js_bundle.js"></script>
 <script>
@@ -62,9 +62,15 @@
       pending = [];
       flush(false);
     }
-    consentEl.querySelector(".yes").onclick = () => answer("yes");
-    consentEl.querySelector(".no").onclick = () => answer("no");
-    if (consent === null) setTimeout(() => { consentEl.hidden = false; }, 1500);
+    window.renderConsent = function () {
+      const ru = document.documentElement.lang === "ru";
+      consentEl.innerHTML = ru
+        ? `<b>Помогите улучшить модель.</b> Можно анонимно записывать ваши ходы в игре — какие решения вы принимаете и где ищете лазейки. Мы не сохраняем ни имя, ни IP-адрес, только случайный номер игры. Данные идут на калибровку открытой модели (<a href="https://github.com/Ellweb3/symbiocracy/blob/main/docs/telemetry.md" target="_blank" rel="noopener">что именно пишется</a>).<div class="row"><button class="yes">Да, записывать</button><button class="no">Нет, спасибо</button></div>`
+        : `<b>Help improve the model.</b> We can record your moves anonymously — which decisions you make and where you look for loopholes. No name, no IP address, only a random game number. The data calibrates the open model (<a href="https://github.com/Ellweb3/symbiocracy/blob/main/docs/telemetry.md" target="_blank" rel="noopener">exactly what is recorded</a>).<div class="row"><button class="yes">Yes, record</button><button class="no">No, thanks</button></div>`;
+      consentEl.querySelector(".yes").onclick = () => answer("yes");
+      consentEl.querySelector(".no").onclick = () => answer("no");
+    };
+    if (consent === null) setTimeout(() => { window.renderConsent(); consentEl.hidden = false; }, 1500);
     setInterval(() => flush(false), 10000);
     addEventListener("pagehide", () => flush(true));
     addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(true); });

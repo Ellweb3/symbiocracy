@@ -116,9 +116,9 @@ impl Ch1 {
         if ok {
             self.consumed += total(s.cost);
             self.valley.celebrate();
-            self.toast = Some(format!("{}: списано с самых старых долей", s.label));
+            self.toast = Some(format!("c1.spent|{i}"));
         } else {
-            self.toast = Some("Не хватает квоты. Подождите месяц-другой.".into());
+            self.toast = Some("c1.short".into());
         }
     }
 }
@@ -146,7 +146,7 @@ impl Chapter for Ch1 {
                         ("balance", V::F(self.balance_ratio())),
                     ],
                 );
-                self.toast = Some("Такой операции не существует. Квоты нельзя передать, продать или подарить — поэтому их нельзя превратить в богатство или власть.".into());
+                self.toast = Some("c1.transfer".into());
             }
             _ => {}
         }

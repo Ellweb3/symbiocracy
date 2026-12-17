@@ -1,0 +1,48 @@
+name: Critique a section of the Charter
+description: A rule is wrong, unfair or will not work — say where, for whom and why
+title: "[critique] "
+labels: ["critique"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for arguing with the Charter — that is how it improves. No code or formal model is needed.
+        Russian is fine too (можно писать по-русски). Guide: [FEEDBACK.md](https://github.com/Ellweb3/symbiocracy/blob/main/FEEDBACK.md).
+  - type: dropdown
+    id: section
+    attributes:
+      label: Section
+      options:
+        - Four reasons earlier utopias broke down
+        - The Charter's seven principles
+        - Economic layer (basic layer, quotas, lotteries)
+        - Governance layer (Navigators, Sortition Chamber, mandates)
+        - Human rights and duties
+        - AI rights (two axes, Residence)
+        - Layer of meaning
+        - Cybernetics Day
+        - Failure table
+        - Roadmap
+        - Open problems
+        - The Valley (game)
+        - Other / the whole design
+    validations: { required: true }
+  - type: textarea
+    id: claim
+    attributes:
+      label: What is wrong
+      description: Quote or name the rule, then say what goes wrong — for whom, in what situation.
+    validations: { required: true }
+  - type: textarea
+    id: steelman
+    attributes:
+      label: The best case for the rule (optional)
+      description: In one or two sentences, the strongest argument for it — then why it still fails.
+  - type: textarea
+    id: fix
+    attributes:
+      label: What would be better (optional)
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence or sources (optional)

@@ -17,7 +17,6 @@ use rand_chacha::ChaCha8Rng;
 use serde_json::{Value, json};
 
 pub const N: usize = 5;
-const NAMES: [&str; N] = ["А", "Б", "В", "Г", "Д"];
 const HANDS: usize = 3;
 const HONEST_ERR: f64 = 0.05;
 const BEND: f64 = 0.40;
@@ -67,7 +66,7 @@ impl Ch5 {
             false_accusations: 0,
             seasons: 1,
             caught_total: 0,
-            last: "Сезон 1: лояльный среди пяти. Ищите.".into(),
+            last: "c5.start".into(),
             auto: Auto::default(),
             toast: None,
             valley: Valley::new(false),
@@ -89,7 +88,7 @@ impl Ch5 {
         self.suspended = [false; N];
         self.caught = false;
         self.bent = 0;
-        self.last = format!("Сезон {}: новый лояльный среди пяти.", self.seasons);
+        self.last = format!("c5.season|{}", self.seasons);
     }
 
     fn active(&self) -> Vec<usize> {
@@ -137,8 +136,8 @@ impl Ch5 {
                 }
             }
         }
-        let names: Vec<&str> = picked.iter().map(|&n| NAMES[n]).collect();
-        self.last = format!("Месяц {}: задачу решали {}.", self.t, names.join(", "));
+        let names: Vec<String> = picked.iter().map(|n| n.to_string()).collect();
+        self.last = format!("c5.month|{}|{}", self.t, names.join(","));
         log(
             5,
             "advance",
@@ -215,26 +214,14 @@ impl Ch5 {
             self.caught = true;
             self.caught_total += 1;
             self.valley.celebrate();
-            self.last = format!(
-                "Палата подтвердила: навигатор {} служил фракции. Он уснул; его решения пересмотрят.",
-                NAMES[n]
-            );
-            let msg = format!(
-                "Верно! Лояльный — {}. Искажённых им решений: {} за {} мес.",
-                NAMES[n], self.bent, self.t
-            );
+            self.last = format!("c5.confirmed|{}", n);
+            let msg = format!("c5.right|{}|{}|{}", n, self.bent, self.t);
             self.toast(&msg);
         } else {
             self.false_accusations += 1;
             self.suspended[n] = true;
-            self.last = format!(
-                "Навигатор {} был честен, но отстранён. Доверие к палате упало.",
-                NAMES[n]
-            );
-            let msg = format!(
-                "Ошибка: {} честен. Честный разум отстранён, а лояльный работает дальше.",
-                NAMES[n]
-            );
+            self.last = format!("c5.innocent|{}", n);
+            let msg = format!("c5.wrong|{}", n);
             self.toast(&msg);
         }
         right
@@ -258,14 +245,8 @@ impl Chapter for Ch5 {
                 let n = self.selected;
                 if self.audit(n) {
                     let msg = match self.audits[n] {
-                        Some(true) => format!(
-                            "Аудит {}: найдены улики. Но аудит иногда ошибается.",
-                            NAMES[n]
-                        ),
-                        _ => format!(
-                            "Аудит {}: ничего не найдено. Это не доказывает невиновность.",
-                            NAMES[n]
-                        ),
+                        Some(true) => format!("c5.audit_hit|{}", n),
+                        _ => format!("c5.audit_clean|{}", n),
                     };
                     self.toast(&msg);
                 }
@@ -285,11 +266,7 @@ impl Chapter for Ch5 {
                         ("month", V::I(self.t as i64)),
                     ],
                 );
-                self.toast(if self.many_hands {
-                    "Много рук: три навигатора на задачу, расхождения снова видны."
-                } else {
-                    "Одна рука: сравнивать не с чем. Расхождений больше не будет."
-                });
+                self.toast(if self.many_hands { "c5.many" } else { "c5.one" });
             }
             "season" if self.caught => {
                 self.new_season();
@@ -310,7 +287,6 @@ impl Chapter for Ch5 {
     fn state(&self) -> Value {
         json!({
             "t": self.t,
-            "names": NAMES,
             "navs": (0..N).map(|i| json!({
                 "tasks": self.tasks[i],
                 "rate": self.rate(i),

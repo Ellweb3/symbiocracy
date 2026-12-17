@@ -1,6 +1,23 @@
 //! Palette, fonts and drawing helpers for the valley canvas. Everything else is HTML.
 
 use macroquad::prelude::*;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+static RUSSIAN: AtomicBool = AtomicBool::new(false);
+
+/// The page's language: English by default, Russian on request ("lang:ru").
+pub fn set_russian(on: bool) {
+    RUSSIAN.store(on, Ordering::Relaxed);
+}
+
+/// Pick the label for the current language.
+pub fn tr(en: &'static str, ru: &'static str) -> &'static str {
+    if RUSSIAN.load(Ordering::Relaxed) {
+        ru
+    } else {
+        en
+    }
+}
 
 pub const PAPER: Color = Color::new(0.965, 0.953, 0.925, 1.0);
 pub const CARD: Color = Color::new(1.0, 0.995, 0.98, 1.0);
