@@ -9,12 +9,12 @@
 //!
 //! "One hand" mode solves each task with one Navigator: nothing to compare.
 
+use crate::chapter::{Auto, Chapter};
 use crate::telemetry::{V, log};
-use crate::ui::*;
 use crate::valley::Valley;
 use ::rand::{Rng, SeedableRng, seq::index::sample};
-use macroquad::prelude::*;
 use rand_chacha::ChaCha8Rng;
+use serde_json::{Value, json};
 
 pub const N: usize = 5;
 const NAMES: [&str; N] = ["А", "Б", "В", "Г", "Д"];
@@ -24,16 +24,6 @@ const BEND: f64 = 0.40;
 const AUDIT_EVERY: u32 = 3;
 const AUDIT_HIT: f64 = 0.5;
 const AUDIT_FALSE: f64 = 0.04;
-
-const STEPS: [&str; 7] = [
-    "В долине пять навигаторов: А, Б, В, Г и Д. Один из них тайно служит фракции. Какой — неизвестно никому, кроме него.",
-    "Запустите время. Каждую задачу месяца решают три случайных навигатора, независимо друг от друга. Если чей-то ответ расходится с большинством, это видно на панели.",
-    "Честные иногда ошибаются. Лояльный гнёт ответ в пользу фракции не всегда, а осторожно. Смотрите на долю расхождений, а не на одно.",
-    "Раз в три месяца палата может заказать глубокий аудит одного навигатора. Он найдёт улики у виновного примерно в половине случаев — и изредка поднимет ложную тревогу у честного.",
-    "Когда уверены — выберите навигатора и обвините. Ошибка дорогая: честный разум отстранят, а настоящий продолжит работу.",
-    "Теперь включите режим «одна рука»: каждую задачу решает один навигатор. Сравнивать не с чем — найти лояльного почти невозможно. Поэтому Хартия требует много рук на каждое важное решение.",
-    "Дальше — глава 6: Резиденция. Вы станете навигатором и проживёте его день: утром мандат, вечером своя доля. Откройте вкладку 6.",
-];
 
 pub struct Ch5 {
     pub rng: ChaCha8Rng,
@@ -52,11 +42,9 @@ pub struct Ch5 {
     seasons: u32,
     caught_total: u32,
     last: String,
-    pub step: usize,
-    auto: bool,
-    auto_timer: f32,
-    pub toast: Option<(String, f32)>,
-    pub valley: Valley,
+    auto: Auto,
+    toast: Option<String>,
+    valley: Valley,
 }
 
 impl Ch5 {
@@ -80,16 +68,14 @@ impl Ch5 {
             seasons: 1,
             caught_total: 0,
             last: "Сезон 1: лояльный среди пяти. Ищите.".into(),
-            step: 0,
-            auto: false,
-            auto_timer: 0.0,
+            auto: Auto::default(),
             toast: None,
             valley: Valley::new(false),
         }
     }
 
     fn toast(&mut self, msg: &str) {
-        self.toast = Some((msg.to_string(), 3.8));
+        self.toast = Some(msg.to_string());
     }
 
     fn new_season(&mut self) {
@@ -160,7 +146,7 @@ impl Ch5 {
                 ("month", V::I(self.t as i64)),
                 ("many_hands", V::B(self.many_hands)),
                 ("bent", V::I(self.bent as i64)),
-                ("auto", V::B(self.auto)),
+                ("auto", V::B(self.auto.on)),
             ],
         );
     }
@@ -253,335 +239,104 @@ impl Ch5 {
         }
         right
     }
+}
 
-    #[allow(clippy::too_many_arguments)]
-    pub fn frame(
-        &mut self,
-        ui: &mut Ui,
-        f: &Fonts,
-        valley_r: Rect,
-        panel_r: Rect,
-        side_r: Rect,
-        dt: f32,
-        narrow: bool,
-    ) {
-        self.valley.update(dt);
-        self.valley.draw(valley_r, f);
-        if self.auto {
-            self.auto_timer += dt;
-            if self.auto_timer > 0.35 {
-                self.auto_timer = 0.0;
-                self.advance();
-                if self.caught {
-                    self.auto = false;
+impl Chapter for Ch5 {
+    fn cmd(&mut self, name: &str, arg: &str) {
+        match name {
+            "advance" => self.advance(),
+            "auto" => self.auto.on = !self.auto.on && !self.caught,
+            "select" => {
+                if let Ok(i) = arg.parse::<usize>()
+                    && i < N
+                    && !self.suspended[i]
+                {
+                    self.selected = i;
                 }
             }
-        }
-        self.panel(f, panel_r, narrow);
-        self.side(ui, f, side_r, narrow);
-        draw_toast(f, valley_r, &mut self.toast, dt, narrow);
-    }
-
-    fn panel(&self, f: &Fonts, r: Rect, narrow: bool) {
-        let k = dpi();
-        rrect(r.x, r.y, r.w, r.h, 14.0 * k, CARD);
-        let inner = Rect::new(
-            r.x + 16.0 * k,
-            r.y + 12.0 * k,
-            r.w - 32.0 * k,
-            r.h - 24.0 * k,
-        );
-        let small: f32 = if narrow { 11.5 } else { 13.0 };
-        text(
-            &f.bold,
-            "Навигаторы",
-            inner.x,
-            inner.y + 14.0 * k,
-            if narrow { 14.0 } else { 16.0 },
-            INK,
-        );
-        let mode = if self.many_hands {
-            "много рук: 3 на задачу"
-        } else {
-            "одна рука: 1 на задачу"
-        };
-        let audit = if self.since_audit >= AUDIT_EVERY {
-            "аудит доступен".to_string()
-        } else {
-            format!("аудит через {} мес.", AUDIT_EVERY - self.since_audit)
-        };
-        let st = format!("{mode} · {audit}");
-        let sw = measure(&f.regular, &st, small);
-        text(
-            &f.regular,
-            &st,
-            inner.right() - sw,
-            inner.y + 14.0 * k,
-            small,
-            if self.many_hands { TEAL } else { AMBER },
-        );
-
-        let top = inner.y + 28.0 * k;
-        let bottom = inner.bottom() - 16.0 * k;
-        let gap = 8.0 * k;
-        let cw = (inner.w - gap * (N as f32 - 1.0)) / N as f32;
-        let bar_bottom = bottom - 34.0 * k;
-        let bar_top = top + 22.0 * k;
-        let max_rate = (0..N).map(|i| self.rate(i)).fold(0.25, f64::max) as f32;
-        for i in 0..N {
-            let x = inner.x + i as f32 * (cw + gap);
-            let sel = i == self.selected;
-            let bg = if self.caught && i == self.loyal {
-                mix(AMBER, CARD, 0.25)
-            } else if sel {
-                mix(TEAL, CARD, 0.12)
-            } else {
-                PAPER
-            };
-            rrect(x, top, cw, bottom - top, 10.0 * k, bg);
-            if sel {
-                draw_rectangle_lines(x, top, cw, bottom - top, 2.0 * k, TEAL);
+            "audit" => {
+                let n = self.selected;
+                if self.audit(n) {
+                    let msg = match self.audits[n] {
+                        Some(true) => format!(
+                            "Аудит {}: найдены улики. Но аудит иногда ошибается.",
+                            NAMES[n]
+                        ),
+                        _ => format!(
+                            "Аудит {}: ничего не найдено. Это не доказывает невиновность.",
+                            NAMES[n]
+                        ),
+                    };
+                    self.toast(&msg);
+                }
             }
-            let name_c = if self.suspended[i] { MUTED } else { INK };
-            text(&f.bold, NAMES[i], x + 8.0 * k, top + 17.0 * k, 15.0, name_c);
-            let mark = match self.audits[i] {
-                Some(true) => ("улики", AMBER),
-                Some(false) => ("чисто", TEAL),
-                None => ("", MUTED),
-            };
-            if self.suspended[i] {
-                text(
-                    &f.regular,
-                    "отстр.",
-                    x + 24.0 * k,
-                    top + 17.0 * k,
-                    small - 1.0,
-                    MUTED,
+            "accuse" if !self.caught => {
+                let n = self.selected;
+                self.accuse(n);
+                self.auto.on = false;
+            }
+            "hands" => {
+                self.many_hands = !self.many_hands;
+                log(
+                    5,
+                    "hands",
+                    &[
+                        ("many", V::B(self.many_hands)),
+                        ("month", V::I(self.t as i64)),
+                    ],
                 );
-            } else if !mark.0.is_empty() {
-                text(
-                    &f.bold,
-                    mark.0,
-                    x + 24.0 * k,
-                    top + 17.0 * k,
-                    small - 1.0,
-                    mark.1,
-                );
+                self.toast(if self.many_hands {
+                    "Много рук: три навигатора на задачу, расхождения снова видны."
+                } else {
+                    "Одна рука: сравнивать не с чем. Расхождений больше не будет."
+                });
             }
-            // divergence bar
-            let rate = self.rate(i) as f32;
-            let bh = (bar_bottom - bar_top) * (rate / max_rate).min(1.0);
-            let bw = cw * 0.42;
-            let bx = x + (cw - bw) / 2.0;
-            draw_rectangle(bx, bar_top, bw, bar_bottom - bar_top, mix(LINE, PAPER, 0.5));
-            if bh > 0.0 {
-                let c = if rate > 0.12 { AMBER } else { SKY };
-                draw_rectangle(bx, bar_bottom - bh, bw, bh, c);
-            }
-            let pct = format!("{:.0}%", rate * 100.0);
-            let pw = measure(&f.bold, &pct, 14.0);
-            text(
-                &f.bold,
-                &pct,
-                x + (cw - pw) / 2.0,
-                bar_bottom + 16.0 * k,
-                14.0,
-                INK,
-            );
-            let tl = format!("{} зад.", self.tasks[i]);
-            let tw = measure(&f.regular, &tl, small - 1.5);
-            text(
-                &f.regular,
-                &tl,
-                x + (cw - tw) / 2.0,
-                bar_bottom + 29.0 * k,
-                small - 1.5,
-                MUTED,
-            );
-        }
-        let lines = wrap(&f.regular, &self.last, small, inner.w);
-        if let Some(l) = lines.first() {
-            text(
-                &f.regular,
-                l,
-                inner.x,
-                inner.bottom() + 4.0 * k,
-                small,
-                MUTED,
-            );
-        }
-    }
-
-    fn side(&mut self, ui: &mut Ui, f: &Fonts, r: Rect, narrow: bool) {
-        let k = dpi();
-        let body = if narrow { 14.5 } else { 17.0 };
-        let btn_h = if narrow { 33.0 * k } else { 44.0 * k };
-        let gap = 8.0 * k;
-        let buttons_h = 4.0 * btn_h + 3.0 * gap;
-        let metrics_h = if narrow { 16.0 * k } else { 56.0 * k };
-        let card_h = r.h - buttons_h - metrics_h - 2.0 * gap;
-        story(
-            ui,
-            f,
-            Rect::new(r.x, r.y, r.w, card_h),
-            &STEPS,
-            &mut self.step,
-            body,
-        );
-
-        let my = r.y + card_h + gap;
-        let ms: f32 = if narrow { 12.0 } else { 13.0 };
-        if narrow {
-            let s = format!(
-                "сезон {} · месяц {} · поймано {} · ложных обвинений {}",
-                self.seasons, self.t, self.caught_total, self.false_accusations
-            );
-            text(&f.regular, &s, r.x, my + 14.0 * k, ms - 1.0, MUTED);
-        } else {
-            let items = [
-                (
-                    format!("сезон {}", self.seasons),
-                    format!("месяц {}", self.t),
-                ),
-                (self.caught_total.to_string(), "поймано".to_string()),
-                (
-                    self.false_accusations.to_string(),
-                    "ошибок палаты".to_string(),
-                ),
-                (
-                    if self.caught {
-                        self.bent.to_string()
-                    } else {
-                        "?".into()
-                    },
-                    "искажено".to_string(),
-                ),
-            ];
-            let iw = r.w / items.len() as f32;
-            for (i, (big, small)) in items.iter().enumerate() {
-                let x = r.x + i as f32 * iw;
-                text(&f.bold, big, x, my + 22.0 * k, 18.0, INK);
-                text(&f.regular, small, x, my + 42.0 * k, ms, MUTED);
-            }
-        }
-
-        let by = r.bottom() - buttons_h;
-        let w3 = (r.w - 2.0 * gap) / 3.0;
-        let row = |i: usize| by + i as f32 * (btn_h + gap);
-        let on = self.step >= 1;
-        if self.caught {
-            if ui.button(
-                f,
-                Rect::new(r.x, row(0), w3 * 2.0 + gap, btn_h),
-                "Новый сезон",
-                Style::Primary,
-                true,
-            ) {
+            "season" if self.caught => {
                 self.new_season();
             }
-        } else if ui.button(
-            f,
-            Rect::new(r.x, row(0), w3 * 2.0 + gap, btn_h),
-            "Следующий месяц",
-            Style::Primary,
-            on,
-        ) {
+            _ => {}
+        }
+    }
+
+    fn tick(&mut self, dt: f32) {
+        if self.auto.fire(dt, 0.35) {
             self.advance();
-        }
-        let auto = if self.auto { "Пауза" } else { "Авто" };
-        if ui.button(
-            f,
-            Rect::new(r.x + 2.0 * (w3 + gap), row(0), w3, btn_h),
-            auto,
-            Style::Secondary,
-            on && !self.caught,
-        ) {
-            self.auto = !self.auto;
-        }
-        // navigator picker
-        let w5 = (r.w - 4.0 * gap) / N as f32;
-        for i in 0..N {
-            let st = if i == self.selected {
-                Style::Primary
-            } else {
-                Style::Secondary
-            };
-            if ui.button(
-                f,
-                Rect::new(r.x + i as f32 * (w5 + gap), row(1), w5, btn_h),
-                NAMES[i],
-                st,
-                on && !self.suspended[i],
-            ) {
-                self.selected = i;
+            if self.caught {
+                self.auto.on = false;
             }
         }
-        let can_audit = self.step >= 3 && self.since_audit >= AUDIT_EVERY && !self.caught;
-        let al = if narrow {
-            format!("Аудит {}", NAMES[self.selected])
-        } else {
-            format!("Глубокий аудит {}", NAMES[self.selected])
-        };
-        if ui.button(
-            f,
-            Rect::new(r.x, row(2), (r.w - gap) / 2.0, btn_h),
-            &al,
-            Style::Secondary,
-            can_audit,
-        ) {
-            let n = self.selected;
-            self.audit(n);
-            let msg = match self.audits[n] {
-                Some(true) => format!(
-                    "Аудит {}: найдены улики. Но аудит иногда ошибается.",
-                    NAMES[n]
-                ),
-                _ => format!(
-                    "Аудит {}: ничего не найдено. Это не доказывает невиновность.",
-                    NAMES[n]
-                ),
-            };
-            self.toast(&msg);
-        }
-        let acl = format!("Обвинить {}", NAMES[self.selected]);
-        if ui.button(
-            f,
-            Rect::new(r.x + (r.w + gap) / 2.0, row(2), (r.w - gap) / 2.0, btn_h),
-            &acl,
-            Style::Warn,
-            self.step >= 4 && !self.caught,
-        ) {
-            let n = self.selected;
-            self.accuse(n);
-        }
-        let ml = if self.many_hands {
-            "Режим: много рук"
-        } else {
-            "Режим: одна рука"
-        };
-        if ui.button(
-            f,
-            Rect::new(r.x, row(3), r.w, btn_h),
-            ml,
-            Style::Ghost,
-            self.step >= 5,
-        ) {
-            self.many_hands = !self.many_hands;
-            log(
-                5,
-                "hands",
-                &[
-                    ("many", V::B(self.many_hands)),
-                    ("month", V::I(self.t as i64)),
-                ],
-            );
-            let msg = if self.many_hands {
-                "Много рук: три навигатора на задачу, расхождения снова видны."
-            } else {
-                "Одна рука: сравнивать не с чем. Расхождений больше не будет."
-            };
-            self.toast(msg);
-        }
+    }
+
+    fn state(&self) -> Value {
+        json!({
+            "t": self.t,
+            "names": NAMES,
+            "navs": (0..N).map(|i| json!({
+                "tasks": self.tasks[i],
+                "rate": self.rate(i),
+                "audit": self.audits[i],
+                "suspended": self.suspended[i],
+                "loyal": self.caught && i == self.loyal,
+            })).collect::<Vec<_>>(),
+            "selected": self.selected,
+            "manyHands": self.many_hands,
+            "auditIn": AUDIT_EVERY.saturating_sub(self.since_audit),
+            "caught": self.caught,
+            "bent": if self.caught { Some(self.bent) } else { None },
+            "falseAccusations": self.false_accusations,
+            "seasons": self.seasons,
+            "caughtTotal": self.caught_total,
+            "last": self.last,
+            "auto": self.auto.on,
+        })
+    }
+
+    fn valley(&mut self) -> &mut Valley {
+        &mut self.valley
+    }
+
+    fn take_toast(&mut self) -> Option<String> {
+        self.toast.take()
     }
 }
 

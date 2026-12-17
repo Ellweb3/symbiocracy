@@ -5,30 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f3ec">
 <title>Долина · игра о Симбиократии</title>
-<meta name="description" content="Игра-объяснение Симбиократии: квоты, которые сгорают, лотерея на дом у моря и палата по жребию.">
-<style>
-  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #f6f3ec; }
-  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; outline: none; touch-action: none; }
-  #loading { position: fixed; inset: 0; z-index: -1; display: grid; place-items: center; font: 18px/1.4 "PT Sans", system-ui, sans-serif; color: #6b665e; }
-  #consent { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 10; width: min(560px, calc(100vw - 24px)); box-sizing: border-box;
-    background: #1d1c1a; color: #f6f3ec; border-radius: 14px; padding: 16px 18px; font: 15px/1.45 "PT Sans", system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
-  #consent b { color: #8fd3cf; }
-  #consent a { color: #f0c79e; }
-  #consent .row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
-  #consent button { border: 0; border-radius: 10px; padding: 10px 16px; font: 700 15px "PT Sans", system-ui, sans-serif; cursor: pointer; }
-  #consent .yes { background: #0e5e5b; color: #fff; }
-  #consent .no { background: transparent; color: #f6f3ec; border: 1px solid #55514a; }
-</style>
+<meta name="description" content="Игра-объяснение Симбиократии: квоты, которые сгорают, лотерея на дом у моря, палата по жребию, мандат ИИ, тайная лояльность и Резиденция.">
+<link rel="preload" href="fonts/pt-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/pt-Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="loading">Долина просыпается…</div>
-<canvas id="glcanvas" tabindex="1"></canvas>
+<div class="app">
+  <header class="top">
+    <div class="brand"><b>Долина</b><span>Человек — драйвер, ИИ — навигатор</span></div>
+    <nav class="tabs" id="tabs" aria-label="Главы"></nav>
+  </header>
+  <main class="stage">
+    <div id="loading">Долина просыпается…</div>
+    <canvas id="glcanvas" tabindex="-1" aria-label="Долина"></canvas>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+  <aside class="sheet" id="sheet"></aside>
+</div>
+
 <div id="consent" hidden>
   <b>Помогите улучшить модель.</b> Можно анонимно записывать ваши ходы в игре — какие решения вы принимаете и где ищете лазейки.
   Мы не сохраняем ни имя, ни IP-адрес, только случайный номер игры. Данные идут на калибровку открытой модели
   (<a href="https://github.com/Ellweb3/symbiocracy/blob/main/docs/telemetry.md" target="_blank" rel="noopener">что именно пишется</a>).
   <div class="row"><button class="yes">Да, записывать</button><button class="no">Нет, спасибо</button></div>
 </div>
+
 <script src="mq_js_bundle.js"></script>
 <script>
   // ---- Anonymous, opt-in gameplay log (see docs/telemetry.md) ----
@@ -38,7 +40,7 @@
     let consent = localStorage.getItem(KEY); // "yes" | "no" | null
     const sid = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)).toLowerCase();
     const t0 = performance.now();
-    let pending = [];   // collected before consent is answered
+    let pending = [];
     let queue = [];
 
     function push(ev) {
@@ -56,7 +58,7 @@
       consent = v;
       localStorage.setItem(KEY, v);
       consentEl.hidden = true;
-      if (v === "yes") { queue = pending.concat(queue); }
+      if (v === "yes") queue = pending.concat(queue);
       pending = [];
       flush(false);
     }
@@ -67,7 +69,7 @@
     addEventListener("pagehide", () => flush(true));
     addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(true); });
 
-    // Bridge: the Rust game calls env.symb_log(ptr, len) with one JSON event.
+    window.valleyLog = push;
     miniquad_add_plugin({
       name: "symb_log", version: 1,
       register_plugin: (importObject) => {
@@ -78,6 +80,9 @@
     });
     push({ e: "session_start", w: innerWidth, h: innerHeight, dpr: devicePixelRatio, lang: navigator.language.slice(0, 2) });
   })();
+</script>
+<script src="app.js"></script>
+<script>
   load("symb-game.wasm");
   setTimeout(() => document.getElementById("loading")?.remove(), 1200);
 </script>

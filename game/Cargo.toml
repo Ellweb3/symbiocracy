@@ -12,6 +12,7 @@ macroquad = { version = "0.4", default-features = false }
 symb-core = { path = "../sim/symb-core" }
 rand = { version = "0.8", default-features = false }
 rand_chacha = { version = "0.3", default-features = false }
+serde_json = "1"
 
 [profile.release]
 opt-level = "z"

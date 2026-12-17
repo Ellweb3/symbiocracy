@@ -36,3 +36,12 @@ cargo run                           # native window for quick iteration
 6. The Residence — done: the player is the Navigator; its evening share is `symb_core::quota::PersonQuota` (7-day expiry); airlock, no levers, forks share one quota, guests by invitation, crisis floor, trust rung 2 after clean gifts
 7. Sandbox: parameters and shocks from the failure table
 8. Multiplayer seasons (see `docs/game-strategy.md`)
+
+## How it is built
+
+- `src/` (Rust, macroquad → wasm32): the rules of every chapter, each going through `symb_core`, and the
+  living isometric valley drawn on the canvas. Each frame it takes commands from the page and hands back
+  a JSON snapshot (`src/bridge.rs`).
+- `web/` (HTML/CSS/JS): the story, buttons and panels (`app.js`, `style.css`), crisp browser text
+  (PT Sans, OFL), the opt-in gameplay log. Story and actions live in one card; the action the current
+  step asks for is highlighted.
