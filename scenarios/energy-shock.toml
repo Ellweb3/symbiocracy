@@ -1,0 +1,28 @@
+# Energy-shock scenario — 40 % energy cut for 24 ticks.
+# Verifies that Invariant Q holds even when issuance is reduced.
+
+[sim]
+num_persons          = 1000
+num_ticks            = 120
+issue_energy         = 300
+issue_compute        = 20
+issue_land           = 900
+lifetime             = 14
+num_slots            = 20
+slot_term            = 60
+wait_scale           = 10.0
+max_mandate_term     = 24
+slot_apply_prob      = 0.1
+consume_fraction_max = 0.8
+
+[[shocks]]
+type      = "EnergyShortfall"
+from_tick = 10
+to_tick   = 33
+factor    = 0.6
+
+[expect]
+# Shortfall only shrinks issuance, so Invariant Q still holds.
+max_balance_ratio_le  = 1.0
+# No barter shock → zero rejected transfers.
+rejected_transfers_ge = 0

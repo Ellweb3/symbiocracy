@@ -1,0 +1,27 @@
+name: Failure scenario
+description: Show a scenario under which the model or the Charter breaks
+title: "[failure] "
+labels: ["failure-scenario"]
+body:
+  - type: textarea
+    id: steelman
+    attributes:
+      label: Steelman
+      description: The strongest argument for the mechanism you are attacking (1–2 sentences).
+    validations: { required: true }
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Scenario
+      description: Parameters, shocks and agent behaviour. A TOML snippet for scenarios/ is ideal.
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: What breaks
+      description: Which metric crosses which threshold, or which theorem's assumption fails — and why.
+    validations: { required: true }
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Historical or empirical evidence (optional)

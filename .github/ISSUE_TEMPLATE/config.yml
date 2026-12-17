@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Propose a mechanism or a Charter change
+    url: https://github.com/Ellweb3/symbiocracy/blob/main/rfcs/0000-template.md
+    about: Bigger changes go through an RFC pull request.

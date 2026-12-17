@@ -1,0 +1,22 @@
+name: Challenge a parameter
+description: Dispute a value in assumptions/registry.toml
+title: "[parameter] "
+labels: ["assumption"]
+body:
+  - type: input
+    id: key
+    attributes:
+      label: Registry key
+      placeholder: ubi_work_hours_change_us
+    validations: { required: true }
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed value and source
+    validations: { required: true }
+  - type: dropdown
+    id: confidence
+    attributes:
+      label: Confidence of your source
+      options: [high, medium, low]
+    validations: { required: true }

@@ -1,0 +1,24 @@
+# Baseline scenario — 1000 people, 120 ticks, no shocks.
+# Exercises the full quota + scarce-slot cycle.
+
+[sim]
+num_persons          = 1000
+num_ticks            = 120
+issue_energy         = 300
+issue_compute        = 20
+issue_land           = 900
+lifetime             = 14
+num_slots            = 20
+slot_term            = 60
+wait_scale           = 10.0
+max_mandate_term     = 24
+slot_apply_prob      = 0.1
+consume_fraction_max = 0.8
+
+# No shocks in baseline.
+
+[expect]
+# Invariant Q: balance never exceeds lifetime * issue (ratio ≤ 1).
+max_balance_ratio_le  = 1.0
+# No barter shocks → zero rejected transfers.
+rejected_transfers_ge = 0

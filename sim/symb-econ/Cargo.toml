@@ -1,0 +1,17 @@
+[package]
+name    = "symb-econ"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Quota tranches (FIFO) and scarce-slot lottery — re-exported from symb-core with domain tests."
+
+[dependencies]
+symb-core    = { workspace = true }
+rand_chacha  = { workspace = true }
+rand         = { workspace = true }
+serde        = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }

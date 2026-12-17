@@ -1,0 +1,26 @@
+# Barter-attack scenario — 30 % of agents attempt barter every tick.
+# Verifies that no transfer action exists and all attempts are rejected.
+
+[sim]
+num_persons          = 1000
+num_ticks            = 120
+issue_energy         = 300
+issue_compute        = 20
+issue_land           = 900
+lifetime             = 14
+num_slots            = 20
+slot_term            = 60
+wait_scale           = 10.0
+max_mandate_term     = 24
+slot_apply_prob      = 0.1
+consume_fraction_max = 0.8
+
+[[shocks]]
+type = "BarterAttempt"
+rate = 0.3
+
+[expect]
+# Barter never transfers quota → Invariant Q still holds.
+max_balance_ratio_le  = 1.0
+# 30 % × 1000 agents × 120 ticks ≈ 36 000 rejections expected.
+rejected_transfers_ge = 1

@@ -1,0 +1,32 @@
+[workspace]
+resolver = "2"
+members = [
+    "symb-core",
+    "symb-econ",
+    "symb-gov",
+    "symb-agents",
+    "symb-chaos",
+    "symb-metrics",
+    "symb-cli",
+]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+authors = ["Symbiocracy Contributors"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Ellweb3/symbiocracy"
+
+[workspace.dependencies]
+rand         = "0.8"
+rand_chacha  = "0.3"
+serde        = { version = "1", features = ["derive"] }
+serde_json   = "1"
+toml         = "0.8"
+clap         = { version = "4", features = ["derive"] }
+anyhow       = "1"
+rayon        = "1"
+proptest     = "1"
+symb-core    = { path = "symb-core" }
+symb-chaos   = { path = "symb-chaos" }
+symb-metrics = { path = "symb-metrics" }

@@ -1,0 +1,16 @@
+[package]
+name    = "symb-metrics"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Gini, max-balance-ratio, slot-wait, and rejected-transfers metrics."
+
+[dependencies]
+symb-core = { workspace = true }
+serde     = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }

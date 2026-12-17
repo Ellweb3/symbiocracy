@@ -1,0 +1,15 @@
+[package]
+name    = "symb-agents"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Person state and behaviour helpers — re-exported from symb-core."
+
+[dependencies]
+symb-core = { workspace = true }
+serde     = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }

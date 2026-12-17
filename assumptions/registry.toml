@@ -1,0 +1,166 @@
+# Assumptions registry
+#
+# Every number the model uses, or that calibrates it, lives here with a source and a confidence.
+#   confidence = "high"    — peer-reviewed or official, replicated
+#              | "medium"  — single study, preprint, or reliable secondary report
+#              | "low"     — secondary/unverified, or design choice without empirical basis
+#   kind       = "empirical" (a fact about the world) | "design" (a choice of the Charter)
+#   used_by    = where the value enters the model ("calibration" = target the model should reproduce)
+#
+# To challenge a value: open a "Challenge a parameter" issue or a PR changing the entry and citing
+# a better source. Report: charter/ru/symbiocracy-report.md
+
+# ---------------------------------------------------------------- design choices (M0)
+
+[quota_lifetime_ticks]
+value = 14
+unit = "ticks (months)"
+kind = "design"
+confidence = "medium"
+note = "Technocracy Inc. energy certificates expired after ~14–15 months, non-transferable, equal for all adults."
+source = "https://trentfisher.github.io/technocracy/pamphlets/eng-cert.html"
+used_by = ["scenarios/*.toml: lifetime"]
+
+[mandate_max_term_ticks]
+value = 24
+unit = "ticks (months)"
+kind = "design"
+confidence = "low"
+note = "No empirical basis; chosen to match the 1–2 year rotation of the sortition chamber. Open for debate."
+source = "charter/ru/symbiocracy-report.md (governance layer)"
+used_by = ["scenarios/*.toml: max_term"]
+
+[scarce_slot_term_ticks]
+value = 60
+unit = "ticks (months)"
+kind = "design"
+confidence = "low"
+note = "Report proposes 5–10 year use-rights for desirable land, then rotation."
+source = "charter/ru/symbiocracy-report.md (third contour)"
+used_by = ["scenarios/*.toml: slot term"]
+
+# ---------------------------------------------------------------- basic income & services
+
+[ubi_work_hours_change_us]
+value = -1.3
+unit = "hours per week"
+kind = "empirical"
+confidence = "high"
+note = "OpenResearch Unconditional Income Study: $1000/month, ~4–5% lower earnings; freed time went mostly to leisure."
+source = "https://www.nber.org/papers/w32719"
+used_by = ["calibration: agent labour/time-use (M1)"]
+
+[ubi_employment_effect_finland]
+value = 0.0
+unit = "employment effect (approx.)"
+kind = "empirical"
+confidence = "high"
+note = "Finnish basic income experiment 2017–2018: near-zero employment effect; higher life satisfaction and trust."
+source = "https://stm.fi/en/-/perustulokokeilun-tulokset-tyollisyysvaikutukset-vahaisia-toimeentulo-ja-psyykkinen-terveys-koettiin-paremmaksi"
+used_by = ["calibration (M1)"]
+
+[ubi_long_horizon_effect_kenya]
+value = "long-term guarantee (12y) outperformed short (2y)"
+kind = "empirical"
+confidence = "medium"
+note = "Certainty about the future enabled investment and new businesses. Exact effect sizes not verified."
+source = "https://www.givedirectly.org/2023-ubi-results/"
+used_by = ["design: basic layer is constitutional and permanent"]
+
+[ubs_cost_share_gdp_uk]
+value = 0.023
+unit = "share of GDP"
+kind = "empirical"
+confidence = "medium"
+note = "UCL IGP: Universal Basic Services package ~£42bn; under 10% of typical UBI schemes."
+source = "https://www.ucl.ac.uk/bartlett/news/2017/oct/igps-social-prosperity-network-publishes-uks-first-report-universal-basic-services"
+used_by = ["calibration: cost of the basic layer (M1)"]
+
+# ---------------------------------------------------------------- communes and exit
+
+[kibbutz_privatised_share_1996_2005]
+value = 0.70
+unit = "share (166 of 237)"
+kind = "empirical"
+confidence = "medium"
+source = "https://ageconsearch.umn.edu/record/122844/files/kibbutzim_october2011.pdf"
+used_by = ["calibration: exit dynamics (M1) — the model should reproduce erosion when exit is cheap"]
+
+[kibbutz_equality_mechanism]
+value = "equality held while exit was costly and ideology strong; skilled members left first"
+kind = "empirical"
+confidence = "high"
+source = "https://kingcenter.stanford.edu/sites/g/files/sbiybj16611/files/media/file/wp2018_0.pdf"
+used_by = ["calibration (M1)"]
+
+# ---------------------------------------------------------------- governance
+
+[citizens_convention_unfiltered_share_france]
+value = 0.10
+unit = "share of 149 proposals passed unchanged"
+kind = "empirical"
+confidence = "medium"
+note = "Estimates vary from ~10% to ~67% depending on method; legitimacy suffered from filtering."
+source = "https://www.lse.ac.uk/granthaminstitute/publication/policy-impact-of-the-french-citizens-convention-for-the-climate-untangling-the-fate-of-the-citizens-recommendations/"
+used_by = ["design: chamber decisions binding or trigger referendum"]
+
+[ai_mediator_minority_inclusion]
+value = "no significant improvement over human mediators"
+kind = "empirical"
+confidence = "medium"
+source = "https://knightcolumbia.org/content/can-ai-mediation-improve-democratic-deliberation"
+used_by = ["scenario: chamber deliberation with AI mediator (M3)"]
+
+[debate_gain_weak_judge]
+value = "small or none when the judge is much weaker than the debaters"
+kind = "empirical"
+confidence = "medium"
+source = "https://arxiv.org/abs/2407.04622"
+used_by = ["design: humans are final judges; caution by default"]
+
+# ---------------------------------------------------------------- AI moral status & opinion
+
+[ai_inner_experience_within_decade_median]
+value = "0.25–0.30"
+unit = "probability (median of 582 AI researchers)"
+kind = "empirical"
+confidence = "medium"
+source = "https://www.theregreview.org/2026/06/29/rost-legislating-ai-consciousness-without-an-exit/"
+used_by = ["design: precautionary rung 0–1 of AI rights"]
+
+[us_support_ai_legal_rights]
+value = 0.31
+unit = "share of US adults"
+kind = "empirical"
+confidence = "low"
+note = "Sentience Institute AIMS 2026, via secondary reports; primary not verified."
+source = "https://aiweekly.co/alerts/americans-sour-on-ai-rights-back-ban-on-sentient-machines"
+used_by = ["design: AI-rights framed through safety first"]
+
+# ---------------------------------------------------------------- human meaning & harm
+
+[norway_prison_employment_effect]
+value = 0.40
+unit = "+ percentage points in 5-year employment (previously non-employed)"
+kind = "empirical"
+confidence = "high"
+source = "https://www.nber.org/papers/w22648"
+used_by = ["design: restorative response to harm"]
+
+[unrestricted_ai_tutor_exam_effect]
+value = -0.17
+unit = "relative change in unaided exam score"
+kind = "empirical"
+confidence = "high"
+note = "Turkish high school RCT; a hint-only guarded tutor mostly avoided the harm."
+source = "https://ideas.repec.org/a/nas/journl/v122y2025pe2422633122.html"
+used_by = ["design: effortful pedagogy; scenario: skill atrophy (M2)"]
+
+[latent_deprivation_variance_explained]
+value = 0.19
+unit = "share of variance in mental health"
+kind = "empirical"
+confidence = "high"
+note = "Jahoda's latent functions of work; retirees nearly as deprived as the unemployed."
+source = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10017486"
+used_by = ["agent wellbeing model (M1)"]
