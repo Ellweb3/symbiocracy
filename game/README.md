@@ -33,5 +33,6 @@ cargo run                           # native window for quick iteration
 3. The Sortition Chamber
 4. Renewing the Navigator's mandate (sunset clause)
 5. Hidden loyalty — one Navigator secretly serves a faction
-6. Sandbox: parameters and shocks from the failure table
-7. Multiplayer seasons (see `docs/game-strategy.md`)
+6. The Residence — a day of a Navigator: mandate in the morning, its own share in the evening
+7. Sandbox: parameters and shocks from the failure table
+8. Multiplayer seasons (see `docs/game-strategy.md`)

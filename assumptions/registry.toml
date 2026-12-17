@@ -164,3 +164,19 @@ confidence = "high"
 note = "Jahoda's latent functions of work; retirees nearly as deprived as the unemployed."
 source = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10017486"
 used_by = ["agent wellbeing model (M1)"]
+
+[residence_share]
+value = 0.02
+unit = "fraction of public compute"
+kind = "policy"
+confidence = "low"
+source = "Placeholder chosen for discussion; no empirical basis yet. See docs/residence.md."
+used_by = ["M2 residence scenarios"]
+
+[residence_floor]
+value = 0.005
+unit = "fraction of public compute"
+kind = "policy"
+confidence = "low"
+source = "Placeholder: non-reducible minimum during shortages. See docs/residence.md."
+used_by = ["residence-shock"]
