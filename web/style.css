@@ -203,3 +203,10 @@ section.join > p { font-size: 19px; }
   section.join { padding: 32px 20px; margin-left: -6px; margin-right: -6px; }
   .lang-switch { top: 10px; right: 10px; padding: 6px 11px; }
 }
+
+/* ---------- the two towers film ---------- */
+.film { margin: 64px 0 0; }
+.film video { display: block; width: 100%; aspect-ratio: 2 / 1; border-radius: 16px; border: 1px solid var(--line); background: var(--paper-2); }
+.film figcaption { margin-top: 12px; font: 500 14px/1.55 var(--sans); color: var(--muted); }
+.film figcaption a { color: var(--accent); }
+.lead { padding-top: 40px; }

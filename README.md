@@ -65,6 +65,19 @@ refereed by the same Rust core.
 > mechanism holds and where it breaks. It does not show that any political system "works". Every
 > parameter has a source and a confidence level, and every one of them can be challenged.
 
+## The idea in eight seconds
+
+<p align="center">
+  <a href="media/two-towers/"><img src=".github/assets/two-towers.webp" width="100%" alt="Two slabs with little houses on them, built from the same amount of concrete. The left one rests on a single thick pillar; the right one on nine thin pillars. The same iron ball hits both at the same moment. The single pillar shatters and the left slab crashes to the ground with its houses. The right structure loses one corner pillar and keeps standing, houses untouched. Caption: Same concrete. Same blow."></a>
+</p>
+
+Every utopia in the list broke the same way: all the weight ended up on one support. Same concrete, same
+blow: power on one pillar falls with everything on it; power spread over many bonded pillars loses one
+and stands. The scene is a real rigid-body simulation in [Physika](https://github.com/voyager-so/physika)
+(the iron ball, the fracture and the falls are computed, not animated), and its source is in
+[`media/two-towers/`](media/two-towers/). It is a picture of the idea, not evidence for it: the evidence
+lives in the [model](#how-it-is-checked).
+
 ## The idea in one screen
 
 | | Instead of… | Symbiocracy has… |
@@ -234,5 +247,6 @@ why the project has no founder cult: see [GOVERNANCE.md](GOVERNANCE.md).
 - Code (`spec/`, `sim/`, `game/`, `llm/`, `web/`, `netlify/`): [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
 - Texts (`charter/`, `docs/`): [CC BY-SA 4.0](charter/LICENSE.md).
 - Fonts in The Valley: PT Sans, [SIL Open Font License](game/web/fonts/OFL.txt).
+- The two towers film is simulated with [Physika](https://github.com/voyager-so/physika) (MIT or Apache-2.0 engine, GPL-3.0 Blender add-on); our scene scripts are MIT or Apache-2.0.
 
 <div align="center"><sub><b>The human is the driver. The AI is the navigator. The wheel stays with people.</b></sub></div>

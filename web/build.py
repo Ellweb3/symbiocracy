@@ -30,6 +30,10 @@ T = {
         "root": "",
         "desc": "A design for a political and economic system after the AI singularity: shared abundance without money, checks and balances, the rights of humans and of AI. The human is the driver, the AI is the navigator.",
         "og": "The human is the driver, the AI is the navigator. A design for a society of humans and AI after the singularity.",
+        "film": ("Same concrete, same blow. On the left, power rests on one pillar; on the right, on many bonded ones. "
+                 "Simulated with <a href=\"https://github.com/voyager-so/physika\">Physika</a>, an open physics engine. "
+                 "It is an illustration, not a proof: the proofs are in Lean and Rust. "
+                 "<a href=\"https://github.com/Ellweb3/symbiocracy/tree/main/media/two-towers\">Scene source</a>."),
         "kicker": "A design for society after the AI singularity",
         "motto": ("The human is the <b>driver</b>", "The AI is the <i>navigator</i>", "The wheel stays with people"),
         "play": "Play “The Valley” — test the rules with your own hands →",
@@ -99,6 +103,10 @@ T = {
         "root": "../",
         "desc": "Проект политико-экономической системы после сингулярности ИИ: общий достаток без денег, сдержки и противовесы, права людей и ИИ. Человек — драйвер, ИИ — навигатор.",
         "og": "Человек — драйвер, ИИ — навигатор. Проект общества людей и ИИ после сингулярности.",
+        "film": ("Тот же бетон, тот же удар. Слева власть держится на одной опоре, справа — на многих, связанных между собой. "
+                 "Рассчитано на <a href=\"https://github.com/voyager-so/physika\">Physika</a>, открытом физическом движке. "
+                 "Это иллюстрация, а не доказательство: доказательства — в Lean и Rust. "
+                 "<a href=\"https://github.com/Ellweb3/symbiocracy/tree/main/media/two-towers\">Исходник сцены</a>."),
         "kicker": "Проект общества после сингулярности ИИ",
         "motto": ("Человек — <b>драйвер</b>", "ИИ — <i>навигатор</i>", "Руль — у людей"),
         "play": "Сыграть в «Долину» — проверить правила руками →",
@@ -417,7 +425,13 @@ def build(lang):
 <div class="layout">
   <nav class="toc"><h4>{L["toc"]}</h4><ol>{toc_html}</ol></nav>
   <main>
-    <div class="lead" id="start">{lead_html}</div>
+    <figure class="film" id="start">
+      <video autoplay muted loop playsinline preload="metadata" poster="/media/two-towers.{lang}.poster.jpg" aria-label="{html.escape(re.sub('<[^>]+>', '', L["film"]))}">
+        <source src="/media/two-towers.{lang}.mp4" type="video/mp4">
+      </video>
+      <figcaption>{L["film"]}</figcaption>
+    </figure>
+    <div class="lead">{lead_html}</div>
     {''.join(sections)}
   </main>
 </div>
@@ -446,6 +460,10 @@ addEventListener('hashchange', flash);
 </html>
 """
     L["out"].parent.mkdir(parents=True, exist_ok=True)
+    media = DIST / "media"
+    media.mkdir(parents=True, exist_ok=True)
+    for f in (Path(__file__).parent / "media").iterdir():
+        (media / f.name).write_bytes(f.read_bytes())
     L["out"].write_text(page, encoding="utf-8")
     print(f"OK {lang}: {L['out'].relative_to(ROOT)} — {len(toc)} sections, {len(order)} sources, ~{words} words")
 
