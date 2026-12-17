@@ -30,6 +30,8 @@ pub struct Valley {
     pub month: usize,
     /// Seaside houses (chapter 2): None = free, Some(true) = the player, Some(false) = a neighbour.
     pub sea: [Option<bool>; 4],
+    /// Chapter 3: a ring around some people (chamber members), by person index.
+    pub rings: Vec<Option<Color>>,
     time: f32,
     joy: f32,
 }
@@ -87,9 +89,14 @@ impl Valley {
             people,
             month: 0,
             sea: [None; 4],
+            rings: Vec::new(),
             time: 0.0,
             joy: 0.0,
         }
+    }
+
+    pub fn people_count(&self) -> usize {
+        self.people.len()
     }
 
     pub fn celebrate(&mut self) {
@@ -242,6 +249,25 @@ impl Valley {
             if let Some(n) = person {
                 let p = &self.people[n];
                 let s = iso(p.pos.x, p.pos.y);
+                if let Some(Some(rc)) = self.rings.get(n) {
+                    draw_ellipse(
+                        s.x,
+                        s.y + th * 0.5,
+                        tw * 0.16,
+                        tw * 0.08,
+                        0.0,
+                        mix(*rc, grass, 0.55),
+                    );
+                    draw_ellipse_lines(
+                        s.x,
+                        s.y + th * 0.5,
+                        tw * 0.16,
+                        tw * 0.08,
+                        0.0,
+                        2.0 * k,
+                        *rc,
+                    );
+                }
                 let hop = ((self.time * 7.0 + p.hop).sin().abs()) * 2.0 * k * (0.4 + self.joy);
                 let rad = tw * 0.07;
                 draw_ellipse(

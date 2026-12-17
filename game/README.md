@@ -30,7 +30,7 @@ cargo run                           # native window for quick iteration
 
 1. Quotas that burn — done
 2. The seaside lottery — done: four houses, 6-month terms, weighted waiting vs a plain lottery (over 20 years the longest wait is ~96 vs ~180 months)
-3. The Sortition Chamber
+3. The Sortition Chamber — done: draws and exact hypergeometric capture odds from `symb_core::sortition`; faction share and majority vs two-thirds threshold
 4. Renewing the Navigator's mandate (sunset clause)
 5. Hidden loyalty — one Navigator secretly serves a faction
 6. The Residence — a day of a Navigator: mandate in the morning, its own share in the evening

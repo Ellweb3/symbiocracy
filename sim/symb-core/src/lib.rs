@@ -14,6 +14,7 @@ pub mod mandate;
 pub mod metrics;
 pub mod params;
 pub mod quota;
+pub mod sortition;
 pub mod step;
 pub mod tick;
 pub mod world;

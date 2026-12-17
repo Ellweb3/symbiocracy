@@ -115,3 +115,12 @@ the slot; no applicant holds a slot longer than `term` at a time.
 | Mandate / renew | `Symb.Mandate`, `Symb.runEvents` | `symb_core::mandate` (re-exported by `symb_gov`) |
 | Theorem S | `Symb.mandate_sunset` (theorem) | `proptest` |
 | Lottery | — (M1) | `symb_core::lottery` (re-exported by `symb_econ`) |
+
+## 6. Sortition (chamber by lot)
+
+A chamber of `k` members is drawn uniformly without replacement from `n` citizens
+(`symb_core::sortition::draw`). A faction of size `f` gets a hypergeometric number of seats;
+`capture_probability(n, f, k, m)` is the exact probability of holding at least `m` seats.
+Thresholds: simple majority `k/2 + 1`, two thirds `⌈2k/3⌉` for critical decisions.
+Example (n = 300, k = 15): a 20% faction captures a majority with p ≈ 0.33%, a 35% faction
+with p ≈ 10.7% (majority) or ≈ 1.1% (two thirds).

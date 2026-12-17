@@ -5,6 +5,7 @@
 //! code the simulator uses. The game only draws what the referee decides.
 
 mod ch2;
+mod ch3;
 mod ui;
 mod valley;
 
@@ -223,6 +224,7 @@ async fn main() {
     let fonts = Fonts::load();
     let mut g = Game::new();
     let mut c2 = ch2::Ch2::new();
+    let mut c3 = ch3::Ch3::new();
     let mut chapter = 0usize;
     let mut ui = Ui::default();
 
@@ -263,18 +265,20 @@ async fn main() {
         let title_size = if narrow { 19.0 } else { 26.0 };
         text(&fonts.bold, "Долина", pad, header_h * 0.48, title_size, INK);
         let tw = measure(&fonts.bold, "Долина", title_size);
-        let tabs: [&str; 2] = if narrow {
-            ["1 · Квоты", "2 · Дом у моря"]
+        let tabs: [&str; 3] = if narrow {
+            ["1 · Квоты", "2 · Море", "3 · Палата"]
         } else {
             [
-                "Глава 1 · Квоты, которые сгорают",
-                "Глава 2 · Лотерея на дом у моря",
+                "Глава 1 · Квоты",
+                "Глава 2 · Дом у моря",
+                "Глава 3 · Палата по жребию",
             ]
         };
         let mut tx = pad + tw + 14.0 * k;
         let th = if narrow { 30.0 } else { 34.0 } * k;
         for (n, label) in tabs.iter().enumerate() {
-            let w = measure(&fonts.bold, label, if narrow { 13.0 } else { 14.0 }) + 26.0 * k;
+            let w = measure(&fonts.bold, label, if narrow { 12.5 } else { 14.0 })
+                + if narrow { 20.0 } else { 26.0 } * k;
             let style = if n == chapter {
                 Style::Primary
             } else {
@@ -289,7 +293,7 @@ async fn main() {
             ) {
                 chapter = n;
             }
-            tx += w + 8.0 * k;
+            tx += w + if narrow { 6.0 } else { 8.0 } * k;
         }
         text(
             &fonts.regular,
@@ -302,6 +306,8 @@ async fn main() {
 
         if chapter == 1 {
             c2.frame(&mut ui, &fonts, valley_r, panel_r, side_r, dt, narrow);
+        } else if chapter == 2 {
+            c3.frame(&mut ui, &fonts, valley_r, panel_r, side_r, dt, narrow);
         } else {
             // ---------- valley ----------
             g.valley.update(dt);
